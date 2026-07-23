@@ -1,0 +1,39 @@
+﻿required_fields:
+  - opportunity_id
+  - title
+  - vehicle
+  - date_observed
+  - status
+  - decision_required
+  - evidence
+  - assumptions
+  - decision
+  - outcome
+  - calibration
+
+allowed_decisions:
+  - REJECT
+  - ROUTE
+  - TEST
+
+allowed_failure_classes:
+  - Opportunity failure
+  - Market-test design failure
+  - Execution failure
+  - Measurement failure
+  - Timing failure
+
+allowed_calibration_results:
+  - CALIBRATED
+  - OPERATIONAL UPDATE
+  - CANONICAL CHANGE PROPOSAL
+
+evidence_requirements:
+  confirmed: Directly observed or reliably verified.
+  inferred: Reasoned but not directly established.
+  unknown: Material missing information.
+
+canonical_change_rule: >
+  Experience may update operational memory automatically.
+  Experience may only change canon through an explicit
+  evidence-gated amendment.

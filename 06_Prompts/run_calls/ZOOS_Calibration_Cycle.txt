@@ -1,0 +1,33 @@
+﻿Run ZOOS Calibration Cycle.
+
+Vehicle: GinzaAIpro
+Decision under review: [decision]
+Original prediction: [prediction]
+Original confidence: [0-1]
+Evidence available at decision time: [evidence]
+Action taken: [action]
+Execution minimum: [minimum]
+Observed outcome: [outcome]
+Measurement quality: [assessment]
+Relevant timing conditions: [conditions]
+
+Determine:
+1. whether the original decision was correct;
+2. whether confidence was calibrated;
+3. whether failure came from:
+   - Opportunity failure;
+   - Market-test design failure;
+   - Execution failure;
+   - Measurement failure;
+   - Timing failure;
+4. what operational knowledge should be retained;
+5. whether a canonical change should be proposed.
+
+Apply:
+Experience may update operational memory automatically.
+Experience may only change canon through an explicit evidence-gated amendment.
+
+Do not modify canon directly.
+
+Return:
+CALIBRATED, OPERATIONAL UPDATE, or CANONICAL CHANGE PROPOSAL.
