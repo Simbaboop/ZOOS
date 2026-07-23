@@ -1,15 +1,89 @@
-﻿required_fields:
+required_fields:
   - opportunity_id
   - title
   - vehicle
+  - geography
+  - sector
   - date_observed
   - status
   - decision_required
+  - problem
   - evidence
   - assumptions
+  - scores
   - decision
   - outcome
   - calibration
+
+field_constraints:
+  opportunity_id:
+    type: string
+    pattern: "^ZOOS-GAP-[0-9]{3,}$"
+  vehicle:
+    const: GinzaAIpro
+  date_observed:
+    type: date
+  status:
+    allowed_values:
+      - observed
+      - qualified
+      - routed
+      - rejected
+      - test_planned
+      - testing
+      - validated
+      - invalidated
+      - scaled
+      - dormant
+      - superseded
+      - archived
+  problem:
+    required_fields:
+      - description
+      - affected_actor
+      - economic_consequence
+  evidence:
+    required_fields:
+      - confirmed
+      - inferred
+      - unknown
+  decision:
+    required_fields:
+      - verdict
+      - reason
+      - confidence
+      - decided_at
+      - owner
+      - next_action
+      - review_date
+    confidence_range: [0, 1]
+  test:
+    required_when:
+      decision.verdict: TEST
+    required_fields:
+      - hypothesis
+      - action
+      - execution_minimum
+      - evidence_to_capture
+      - success_condition
+      - falsification_condition
+      - stop_condition
+      - deadline_days
+  outcome:
+    required_fields:
+      - status
+      - actual_result
+      - primary_failure_class
+      - secondary_failure_classes
+      - evidence_record_ids
+  calibration:
+    required_fields:
+      - status
+      - probability_calibration
+      - decision_calibration
+      - ranking_calibration
+      - process_calibration
+      - resulting_action
 
 allowed_decisions:
   - REJECT
@@ -27,6 +101,14 @@ allowed_calibration_results:
   - CALIBRATED
   - OPERATIONAL UPDATE
   - CANONICAL CHANGE PROPOSAL
+
+allowed_outcome_statuses:
+  - unresolved
+  - resolved
+
+allowed_calibration_statuses:
+  - pending
+  - completed
 
 evidence_requirements:
   confirmed: Directly observed or reliably verified.

@@ -1,0 +1,28 @@
+Run ZOOS.
+
+Vehicle: GinzaAIpro
+Decision required: [specific decision]
+Opportunity or problem: [description]
+Geography: [location]
+Time horizon: [days/months/years]
+Known evidence: [evidence]
+Constraints: [constraints]
+
+Apply:
+- evidence separation;
+- opportunity qualification;
+- routing rules;
+- anti-sprawl laws;
+- failure taxonomy where relevant;
+- explicit uncertainty;
+- falsifiable validation.
+
+Experience may update operational memory automatically.
+Experience may only change canon through an explicit evidence-gated amendment.
+
+Return:
+REJECT, ROUTE, or TEST.
+
+End with:
+owner, next action, deadline, evidence required, success condition,
+falsification condition, and stop condition.

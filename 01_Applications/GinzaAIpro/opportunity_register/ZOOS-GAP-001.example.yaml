@@ -4,7 +4,7 @@ vehicle: GinzaAIpro
 geography: United States
 sector: SMB services
 date_observed: 2026-07-23
-status: observed
+status: test_planned
 
 decision_required: >
   Determine whether the Operational Leakage Audit should be the first
@@ -18,9 +18,9 @@ problem:
   economic_consequence: Unknown until measured
 
 evidence:
-  confirmed:
-    - Customer calls are frequently a primary lead channel in target service businesses.
+  confirmed: []
   inferred:
+    - Customer calls may be a primary lead channel in target service businesses.
     - Handoff breakdowns may create economically material leakage.
   unknown:
     - Willingness to pay for a standalone audit.
@@ -42,9 +42,10 @@ decision:
   verdict: TEST
   reason: Strong strategic fit but insufficient purchasing evidence.
   confidence: 0.71
-  decided_at: null
+  decided_at: 2026-07-23
   owner: Simba
-  review_date: null
+  next_action: Recruit ten qualified owner-operated service SMBs and make the preregistered offer.
+  review_date: 2026-08-22
 
 test:
   hypothesis: >
@@ -55,6 +56,10 @@ test:
     qualified_conversations: 10
     direct_offers: 10
     follow_up_cycles: 2
+  evidence_to_capture:
+    - Qualification basis for every contacted business.
+    - Offer delivered, response, objections, and follow-up for every direct offer.
+    - Payment or paid-pilot evidence for every conversion.
   success_condition: At least one paid audit.
   falsification_condition: >
     Zero paid audits and no credible paid-pilot pathway after ten

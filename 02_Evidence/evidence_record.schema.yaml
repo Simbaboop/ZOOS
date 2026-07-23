@@ -1,0 +1,37 @@
+required_fields:
+  - evidence_id
+  - captured_at
+  - evidence_class
+  - record_type
+  - claim
+  - provenance
+  - verification_status
+  - related_opportunity_ids
+
+allowed_evidence_classes:
+  - confirmed
+  - inferred
+  - unknown
+
+allowed_record_types:
+  - source
+  - interview
+  - market_observation
+  - experiment
+  - outcome
+
+allowed_verification_statuses:
+  - unverified
+  - verified
+  - disputed
+  - superseded
+
+audit_fields:
+  - recorded_by
+  - corrected_at
+  - correction_reason
+  - supersedes_evidence_id
+
+canonical_change_rule: >
+  Evidence may update operational memory automatically. It may only affect canon
+  through an explicit evidence-gated Level 3 amendment that is separately ratified.

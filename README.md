@@ -36,14 +36,14 @@ Calibration reviews return:
 
 ## Repository layers
 
-1. `00_Canonical` â€” protected definitions, protocols, rules, and run calls.
-2. `01_Applications` â€” applied ZOOS work, beginning with GinzaAIpro.
-3. `02_Evidence` â€” sources, observations, interviews, experiments, and outcomes.
-4. `03_Calibration` â€” prediction, decision, ranking, and process calibration.
-5. `04_Knowledge` â€” operational patterns and learned knowledge.
-6. `05_Evolution` â€” evidence-gated change proposals and ratified amendments.
-7. `06_Prompts` â€” model-facing prompts, schemas, and adapters.
-8. `07_Evaluations` â€” benchmark, regression, and model-comparison tests.
+1. `00_Canonical` — protected definitions, protocols, rules, and run calls.
+2. `01_Applications` — applied ZOOS work, beginning with GinzaAIpro.
+3. `02_Evidence` — sources, observations, interviews, experiments, and outcomes.
+4. `03_Calibration` — prediction, decision, ranking, and process calibration.
+5. `04_Knowledge` — operational patterns and learned knowledge.
+6. `05_Evolution` — evidence-gated change proposals and ratified amendments.
+7. `06_Prompts` — model-facing prompts, schemas, and adapters.
+8. `07_Evaluations` — benchmark, regression, and model-comparison tests.
 
 ## Change discipline
 
