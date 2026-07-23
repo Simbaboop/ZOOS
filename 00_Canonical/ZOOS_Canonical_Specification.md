@@ -1,5 +1,9 @@
 ﻿# ZOOS Canonical Specification
 
+> **Legacy canonical notice:** Preserved for history. The modular ZOOS v1.0
+> specification family indexed in `../README.md` supersedes this document for identity,
+> execution, and output concerns. Unmapped rules remain applicable.
+
 ## Status
 
 - System: ZOOS

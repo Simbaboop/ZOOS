@@ -1,5 +1,10 @@
 ﻿# Definitions and Ontology
 
+> **Legacy canonical notice:** Preserved for history. Decision vocabulary and
+> opportunity-state semantics are superseded by
+> `../06_Output/ZOOS_Output_Contracts_v1.0.md` and
+> `../07_Knowledge/ZOOS_Knowledge_and_State_Specification_v1.0.md`.
+
 ## Opportunity
 
 A potentially actionable configuration of actor, unmet need, evidence, timing, capability, and expected consequence that may justify attention, routing, testing, or rejection.

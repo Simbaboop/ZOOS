@@ -1,5 +1,8 @@
 ﻿# ZOOS Decision Protocol
 
+> **Legacy canonical notice:** Preserved for history. The required decision and
+> delivery contract is superseded by `../06_Output/ZOOS_Output_Contracts_v1.0.md`.
+
 Every ZOOS decision must specify:
 
 1. Decision required.

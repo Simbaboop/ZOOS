@@ -1,5 +1,11 @@
 ﻿# Run Call Registry
 
+> **SUPERSEDED:** This historical Run Call Registry is retained for migration and
+> traceability. The authoritative public interface is
+> `../05_Invocation/ZOOS_Invocation_Standard_v1.0.md`. Run-call families and
+> selectors are no longer the canonical user model. Examples below are historical
+> internal execution templates, not required public syntax.
+
 ## Standard ZOOS decision call
 
 ```text

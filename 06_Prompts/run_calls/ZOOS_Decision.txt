@@ -1,3 +1,5 @@
+Internal normalized execution template; not public invocation syntax.
+
 Run ZOOS.
 
 Vehicle: GinzaAIpro

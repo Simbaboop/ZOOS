@@ -1,5 +1,9 @@
 ﻿# Validation Rules
 
+> **Legacy canonical notice:** Preserved for history and extended by
+> `../04_Evidence/ZOOS_Evidence_and_Validation_Specification_v1.0.md`, which is
+> authoritative where the documents overlap.
+
 A valid ZOOS test must include:
 
 - a defined target actor;

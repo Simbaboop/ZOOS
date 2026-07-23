@@ -89,6 +89,11 @@ allowed_decisions:
   - REJECT
   - ROUTE
   - TEST
+  - MONITOR
+  - SCALE
+  - PARTNER
+  - BUILD
+  - ARCHIVE
 
 allowed_failure_classes:
   - Opportunity failure
