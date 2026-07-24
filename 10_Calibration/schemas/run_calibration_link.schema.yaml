@@ -1,0 +1,1 @@
+required: [link_id, run_id, prediction_id, created_at, status]

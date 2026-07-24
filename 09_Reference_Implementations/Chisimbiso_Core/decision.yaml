@@ -1,0 +1,10 @@
+decision: ROUTE
+rationale: Regulated interpretation requires qualified authority.
+falsification_criteria: Qualified review determines the assumed obligation does not apply.
+next_action: Identify an authorized professional for the relevant jurisdiction.
+owner: UNRESOLVED
+deadline: TBD
+expected_evidence:
+  - Authoritative obligation and applicability analysis
+outcome_status: UNRESOLVED
+calibration_eligibility: UNCALIBRATED

@@ -1,0 +1,12 @@
+request: Find a restrained operational leakage test for a service SMB.
+domain: GinzaAIpro SMB
+geography: Georgia
+direction: operational leakage
+evidence:
+  - No confirmed business-specific evidence; reference demonstration only.
+assumptions:
+  - Operational handoffs may contain measurable leakage.
+decision: TEST
+falsification_criteria: No measurable leakage after the preregistered evidence review.
+owner: Simba
+deadline: TBD

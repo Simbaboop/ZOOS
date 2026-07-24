@@ -23,3 +23,13 @@ node_modules/
 # Editors
 .vscode/
 .idea/
+
+# Local Codex implementation prompts
+codex_scripts/
+
+# Generated validation and runtime artifacts
+validation/reports/*
+!validation/reports/.gitkeep
+
+runtime/outputs/*
+!runtime/outputs/.gitkeep

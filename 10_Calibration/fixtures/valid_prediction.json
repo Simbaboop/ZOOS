@@ -1,0 +1,10 @@
+{
+  "prediction_id": "FIXTURE-P-001",
+  "run_id": "FIXTURE-R-001",
+  "claim": "A measurable event will occur",
+  "prediction": "Event observed within the declared window",
+  "prediction_date": "2026-07-23",
+  "resolution_event": "Declared observation",
+  "confidence_stage": "UNCALIBRATED",
+  "status": "FIXTURE"
+}

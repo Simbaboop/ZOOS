@@ -1,0 +1,7 @@
+status: REFERENCE_FIXTURE_ONLY
+confirmed: []
+inferred:
+  - Operational handoffs may contain leakage.
+unknown:
+  - Business-specific leakage
+  - Buyer willingness to pay

@@ -82,6 +82,20 @@ Constitution
 The legacy `00_Canonical` files remain preserved. See
 [Migration from Legacy Canon](MIGRATION_FROM_LEGACY_CANON.md) for supersession scope.
 
+## Stage 2 — Operational validation
+
+Stage 1 is frozen at baseline commit `d0162a3`. Stage 2 adds controlled operational
+infrastructure around that canon:
+
+- [Governance](08_Governance/README.md)
+- [Regression validation](validation/README.md)
+- [Reference implementations](09_Reference_Implementations/README.md)
+- [Calibration engine](10_Calibration/README.md)
+- [Local runtime MVP](runtime/README.md)
+
+GinzaAIpro remains the primary active reference application. Stage 2 artifacts
+validate and implement the canonical specifications; they do not replace them.
+
 ## Change discipline
 
 Operational memory may grow continuously.

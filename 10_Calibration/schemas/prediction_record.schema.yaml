@@ -1,0 +1,3 @@
+required: [prediction_id, run_id, claim, prediction, prediction_date, resolution_event, confidence_stage, status]
+confidence_stages: [UNCALIBRATED, EARLY_EVIDENCE, TEST_READY, OUTCOME_OBSERVED, CALIBRATION_ELIGIBLE, CALIBRATED]
+rule: Numerical confidence may not be labeled CALIBRATED without sufficient linked records and a declared method.

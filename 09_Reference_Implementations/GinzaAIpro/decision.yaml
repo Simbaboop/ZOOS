@@ -1,0 +1,10 @@
+decision: TEST
+rationale: A bounded test can gather missing business-specific evidence.
+falsification_criteria: No measurable leakage after the preregistered review.
+next_action: Recruit one consenting reference business and preregister the audit.
+owner: Simba
+deadline: TBD
+expected_evidence:
+  - Source-linked handoff and outcome records
+outcome_status: UNRESOLVED
+calibration_eligibility: UNCALIBRATED

@@ -1,0 +1,8 @@
+request: Find a bounded operational leakage test for a service SMB.
+explicit_parameters:
+  - domain: GinzaAIpro
+observed_evidence: []
+assumptions:
+  - Handoff leakage may be measurable.
+hypotheses:
+  - A bounded audit can reveal an actionable loss mechanism.

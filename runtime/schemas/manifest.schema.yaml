@@ -1,0 +1,15 @@
+required:
+  - run_id
+  - request
+  - field_resolution
+  - explicit_fields
+  - inferred_fields
+  - level
+  - route
+  - engines
+  - council_mode
+  - assumptions
+  - required_evidence
+  - output_contract
+  - calibration_status
+field_labels: [USER-SUPPLIED, INFERRED, DEFAULTED, UNRESOLVED, OVERRIDDEN]

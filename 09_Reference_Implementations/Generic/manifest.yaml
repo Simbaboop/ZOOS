@@ -1,0 +1,5 @@
+level: L2
+level_resolution: INFERRED
+route: GENERIC_DISCOVERY
+engines: [manifest-validation, observation, evidence-classification, negation, ecosystem-routing, decision, knowledge-update, supervisor-run-integrity]
+council_usage: OFF

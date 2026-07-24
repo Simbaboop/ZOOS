@@ -1,0 +1,1 @@
+required: [assessment_id, prediction_id, method_version, assessed_at, probability_calibration, decision_calibration, ranking_calibration, process_calibration, stage]

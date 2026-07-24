@@ -1,0 +1,7 @@
+request: Determine whether an unspecified opportunity merits evidence gathering.
+explicit_parameters: []
+observed_evidence: []
+assumptions:
+  - A bounded observation can reduce uncertainty.
+hypotheses:
+  - Initial evidence gathering is useful.

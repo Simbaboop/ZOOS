@@ -1,0 +1,5 @@
+level: L2
+level_resolution: INFERRED
+route: SIMYLE
+engines: [manifest-validation, observation, evidence-classification, capability-mapping, ecosystem-routing, decision, knowledge-update, supervisor-run-integrity]
+council_usage: OFF

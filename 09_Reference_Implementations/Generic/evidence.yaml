@@ -1,0 +1,7 @@
+status: REFERENCE_FIXTURE_ONLY
+confirmed: []
+inferred: []
+unknown:
+  - Actor
+  - Need
+  - Consequence

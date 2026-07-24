@@ -1,0 +1,6 @@
+status: REFERENCE_FIXTURE_ONLY
+confirmed: []
+inferred:
+  - Existing ecosystem capability may be reusable.
+unknown:
+  - Vehicle ownership and capacity

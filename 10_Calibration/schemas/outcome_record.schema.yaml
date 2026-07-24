@@ -1,0 +1,2 @@
+required: [outcome_id, prediction_id, observed_at, outcome, resolved_status, evidence_ids, primary_failure_class]
+allowed_failure_classes: [Opportunity failure, Market-test design failure, Execution failure, Measurement failure, Timing failure]

@@ -1,0 +1,10 @@
+decision: MONITOR
+rationale: The opportunity is underspecified.
+falsification_criteria: Initial observation finds no material actor, need, or consequence.
+next_action: Define the actor and collect one source-linked observation.
+owner: UNRESOLVED
+deadline: TBD
+expected_evidence:
+  - Source-linked observation
+outcome_status: UNRESOLVED
+calibration_eligibility: UNCALIBRATED

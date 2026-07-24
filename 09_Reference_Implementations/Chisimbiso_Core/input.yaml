@@ -1,0 +1,8 @@
+request: Evaluate whether a compliance-leakage concern deserves qualified review.
+explicit_parameters:
+  - domain: Chisimbiso Core
+observed_evidence: []
+assumptions:
+  - A compliance obligation may apply.
+hypotheses:
+  - Qualified review can determine applicability.

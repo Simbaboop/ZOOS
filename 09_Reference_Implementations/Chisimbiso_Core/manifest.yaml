@@ -1,0 +1,5 @@
+level: L4
+level_resolution: USER-SUPPLIED
+route: QUALIFIED_PROFESSIONAL_REVIEW
+engines: [manifest-validation, evidence-classification, negation, risk-analysis, governance-review, ecosystem-routing, decision, knowledge-update, supervisor-run-integrity]
+council_usage: REQUIRED

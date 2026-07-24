@@ -1,0 +1,5 @@
+level: L3
+level_resolution: INFERRED
+route: GinzaAIpro
+engines: [manifest-validation, observation, evidence-classification, negation, falsification, ecosystem-routing, decision, calibration, knowledge-update, supervisor-run-integrity]
+council_usage: OFF_OPTIONAL

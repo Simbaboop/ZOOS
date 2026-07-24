@@ -1,0 +1,8 @@
+request: Evaluate whether a generic compliance-leakage audit merits qualified review.
+domain: compliance Chisimbiso Core
+direction: regulated
+assumptions:
+  - Qualified professional interpretation may be required.
+decision: ROUTE
+owner: UNRESOLVED
+deadline: TBD

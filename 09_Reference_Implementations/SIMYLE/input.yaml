@@ -1,0 +1,8 @@
+request: Select one minimum sufficient route for an ecosystem opportunity.
+explicit_parameters:
+  - domain: SIMYLE
+observed_evidence: []
+assumptions:
+  - An existing vehicle may own the capability.
+hypotheses:
+  - Routing avoids a duplicate build.

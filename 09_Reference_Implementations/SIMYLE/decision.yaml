@@ -1,0 +1,10 @@
+decision: ROUTE
+rationale: Check existing vehicle ownership before creating capability.
+falsification_criteria: No existing vehicle has relevant authority or capacity.
+next_action: Perform a bounded capability and authority check.
+owner: UNRESOLVED
+deadline: TBD
+expected_evidence:
+  - Vehicle authority and capability records
+outcome_status: UNRESOLVED
+calibration_eligibility: UNCALIBRATED

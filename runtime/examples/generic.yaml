@@ -1,0 +1,6 @@
+request: Find a domain-neutral opportunity worth further evidence gathering.
+domain: Generic
+direction: open discovery
+assumptions:
+  - A bounded evidence search is possible.
+decision: MONITOR
