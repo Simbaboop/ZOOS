@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "effective_date": "2026-07-25",
+  "status": "DRAFT",
+  "rank_direction": "LOWER_NUMBER_HIGHER_AUTHORITY",
+  "precedence": [
+    {"precedence_class":"CONSTITUTIONAL_REQUIREMENT","precedence_rank":1,"description":"Requirement imposed by the ZOOS Constitution.","governing_authority":"00_Constitution/ZOOS_Constitution_v1.0.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"SAFETY_OR_COMPLIANCE_REQUIREMENT","precedence_rank":2,"description":"Registered safety or compliance requirement.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"VALID_USER_SUPPLIED","precedence_rank":3,"description":"A valid value explicitly supplied by the user.","governing_authority":"05_Invocation/ZOOS_Invocation_Standard_v1.0.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"APPLICATION_REQUIREMENT","precedence_rank":4,"description":"Requirement imposed by a registered application specification.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"EXECUTION_PROFILE_REQUIREMENT","precedence_rank":5,"description":"Requirement imposed by a registered execution profile.","governing_authority":"01_Execution/ZOOS_Canonical_Execution_Specification_v1.0.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"INVOCATION_RULE","precedence_rank":6,"description":"Candidate produced by a registered invocation rule.","governing_authority":"05_Invocation/ZOOS_Invocation_Standard_v1.0.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"STRONG_INFERENCE","precedence_rank":7,"description":"Candidate classified as a strong inference by a registered rule.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"CANONICAL_DEFAULT","precedence_rank":8,"description":"Default explicitly authorized by a canonical field definition and rule.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"WEAK_INFERENCE","precedence_rank":9,"description":"Candidate classified as a weak inference by a registered rule.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"},
+    {"precedence_class":"UNRESOLVED","precedence_rank":10,"description":"No eligible registered candidate or canonical default exists.","governing_authority":"codex_scripts/ZOOS_Deterministic_Manifest_Normalization_Implementation.md","authority_version":"1.0","registry_status":"ACTIVE"}
+  ]
+}

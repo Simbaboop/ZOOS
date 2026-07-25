@@ -1,0 +1,156 @@
+$ErrorActionPreference = 'Stop'
+
+function New-ZOOSRegistryError {
+    param([string]$Code,[string]$Message,[string]$Path)
+    [pscustomobject][ordered]@{ code=$Code; message=$Message; path=$Path }
+}
+
+function Get-ZOOSJsonDocument {
+    param([Parameter(Mandatory)][string]$Path)
+    Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json
+}
+
+function Test-ZOOSJsonSchemaNode {
+    param($Value,$Schema,[string]$Path='$')
+    $issues = [System.Collections.Generic.List[string]]::new()
+    $types = @($Schema.type)
+    if ($types.Count) {
+        $actual = if ($null -eq $Value) {'null'}
+            elseif ($Value -is [string]) {'string'}
+            elseif ($Value -is [bool]) {'boolean'}
+            elseif ($Value -is [byte] -or $Value -is [int16] -or $Value -is [int32] -or $Value -is [int64]) {'integer'}
+            elseif ($Value -is [decimal] -or $Value -is [double] -or $Value -is [single]) {'number'}
+            elseif ($Value -is [System.Array]) {'array'}
+            elseif ($Value -is [pscustomobject] -or $Value -is [System.Collections.IDictionary]) {'object'}
+            else {'unknown'}
+        if ($actual -eq 'integer' -and 'number' -in $types) {$actual='number'}
+        if ($actual -notin $types) {
+            $issues.Add("$Path expected $($types -join '|'), got $actual")
+            return $issues
+        }
+    }
+    if ($null -eq $Value) { return $issues }
+    if ($Schema.PSObject.Properties['enum'] -and $Value -notin @($Schema.enum)) {$issues.Add("$Path has unknown value '$Value'")}
+    if ($Value -is [string]) {
+        if ($Schema.PSObject.Properties['minLength'] -and $Value.Length -lt $Schema.minLength) {$issues.Add("$Path is shorter than $($Schema.minLength)")}
+        if ($Schema.PSObject.Properties['pattern'] -and $Value -notmatch $Schema.pattern) {$issues.Add("$Path does not match $($Schema.pattern)")}
+    }
+    if ($Value -is [System.Array]) {
+        if ($Schema.PSObject.Properties['minItems'] -and $Value.Count -lt $Schema.minItems) {$issues.Add("$Path has fewer than $($Schema.minItems) items")}
+        if ($Schema.PSObject.Properties['items']) {
+            for($i=0;$i -lt $Value.Count;$i++) {
+                foreach($issue in @(Test-ZOOSJsonSchemaNode $Value[$i] $Schema.items "$Path[$i]")) {$issues.Add($issue)}
+            }
+        }
+    }
+    if ($Value -is [int16] -or $Value -is [int32] -or $Value -is [int64] -or $Value -is [byte]) {
+        if ($Schema.PSObject.Properties['minimum'] -and $Value -lt $Schema.minimum) {$issues.Add("$Path is less than $($Schema.minimum)")}
+    }
+    if ($Value -is [pscustomobject] -or $Value -is [System.Collections.IDictionary]) {
+        $names = @($Value.PSObject.Properties.Name)
+        foreach($required in @($Schema.required)) {
+            if ($required -notin $names) {$issues.Add("$Path is missing '$required'")}
+        }
+        if ($Schema.additionalProperties -eq $false -and $Schema.PSObject.Properties['properties']) {
+            $known = @($Schema.properties.PSObject.Properties.Name)
+            foreach($name in $names) {if ($name -notin $known) {$issues.Add("$Path has undocumented property '$name'")}}
+        }
+        if ($Schema.PSObject.Properties['properties']) {
+            foreach($property in $Schema.properties.PSObject.Properties) {
+                if ($property.Name -in $names) {
+                    foreach($issue in @(Test-ZOOSJsonSchemaNode $Value.($property.Name) $property.Value "$Path.$($property.Name)")) {$issues.Add($issue)}
+                }
+            }
+        }
+    }
+    $issues
+}
+
+function Test-ZOOSNormalizationRegistries {
+    [CmdletBinding()]
+    param(
+        [string]$RepositoryRoot=(Split-Path (Split-Path $PSScriptRoot)),
+        $RegistrySet
+    )
+    $errors = [System.Collections.Generic.List[object]]::new()
+    $registryRoot = Join-Path $RepositoryRoot 'runtime\registry'
+    $schemaRoot = Join-Path $RepositoryRoot 'runtime\schemas'
+    $definitions = @(
+        @{Name='manifest_field';File='manifest_field_registry.yaml';Schema='manifest_field_registry.schema.yaml'},
+        @{Name='resolution_rule';File='resolution_rule_registry.yaml';Schema='resolution_rule_registry.schema.yaml'},
+        @{Name='precedence';File='precedence_registry.yaml';Schema='precedence_registry.schema.yaml'}
+    )
+    $loaded = [ordered]@{}
+    foreach($definition in $definitions) {
+        $registryPath = Join-Path $registryRoot $definition.File
+        $schemaPath = Join-Path $schemaRoot $definition.Schema
+        if ($null -ne $RegistrySet) {
+            $document = $RegistrySet.($definition.Name)
+        } elseif (-not (Test-Path -LiteralPath $registryPath)) {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-001' 'Registry file missing' $registryPath))
+            continue
+        } else {
+            try {$document=Get-ZOOSJsonDocument $registryPath} catch {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-002' "Registry cannot be parsed: $($_.Exception.Message)" $registryPath));continue}
+        }
+        if (-not (Test-Path -LiteralPath $schemaPath)) {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-001' 'Registry schema file missing' $schemaPath))
+            continue
+        }
+        try {$schema=Get-ZOOSJsonDocument $schemaPath} catch {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-002' "Schema cannot be parsed: $($_.Exception.Message)" $schemaPath));continue}
+        $schemaIssues=@(Test-ZOOSJsonSchemaNode $document $schema)
+        foreach($issue in $schemaIssues) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-002' $issue $definition.File))}
+        $loaded[$definition.Name]=$document
+        foreach($metadata in @('schema_version','registry_version','effective_date','status')) {
+            if (-not $document.PSObject.Properties[$metadata] -or [string]::IsNullOrWhiteSpace("$($document.$metadata)")) {
+                $code=if($metadata -eq 'registry_version'){'ZOOS-REG-012'}else{'ZOOS-REG-003'}
+                $errors.Add((New-ZOOSRegistryError $code "Registry metadata missing: $metadata" $definition.File))
+            }
+        }
+        if ($document.PSObject.Properties['status'] -and $document.status -notin @('DRAFT','ACTIVE','DEPRECATED')) {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-010' "Invalid registry status: $($document.status)" $definition.File))
+        }
+    }
+    if ($loaded.manifest_field) {
+        $fieldNames=@($loaded.manifest_field.fields.field_name)
+        $fieldOrders=@($loaded.manifest_field.fields.field_order)
+        foreach($duplicate in @($fieldNames|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-004' "Duplicate field name: $($duplicate.Name)" 'manifest_field_registry.yaml'))}
+        foreach($duplicate in @($fieldOrders|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-005' "Duplicate field order: $($duplicate.Name)" 'manifest_field_registry.yaml'))}
+    }
+    if ($loaded.precedence) {
+        $classes=@($loaded.precedence.precedence.precedence_class)
+        $ranks=@($loaded.precedence.precedence.precedence_rank)
+        foreach($duplicate in @($classes|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-014' "Duplicate precedence class: $($duplicate.Name)" 'precedence_registry.yaml'))}
+        foreach($duplicate in @($ranks|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-009' "Duplicate precedence rank: $($duplicate.Name)" 'precedence_registry.yaml'))}
+        if (-not $loaded.precedence.PSObject.Properties['rank_direction'] -or $loaded.precedence.rank_direction -ne 'LOWER_NUMBER_HIGHER_AUTHORITY') {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-013' 'Precedence direction undefined or unsupported' 'precedence_registry.yaml'))
+        }
+    }
+    if ($loaded.resolution_rule) {
+        $ruleIds=@($loaded.resolution_rule.rules.rule_id)
+        foreach($duplicate in @($ruleIds|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-006' "Duplicate rule identifier: $($duplicate.Name)" 'resolution_rule_registry.yaml'))}
+        foreach($rule in @($loaded.resolution_rule.rules)) {
+            if ($rule.rule_status -notin @('ACTIVE','DEPRECATED','SUPERSEDED','RETIRED')) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-011' "Invalid rule status: $($rule.rule_status)" "rules.$($rule.rule_id)"))}
+            if ($loaded.manifest_field -and $rule.target_field -notin @($loaded.manifest_field.fields.field_name)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-007' "Unknown target field: $($rule.target_field)" "rules.$($rule.rule_id)"))}
+            if ($loaded.precedence -and $rule.precedence_class -notin @($loaded.precedence.precedence.precedence_class)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-008' "Unknown precedence class: $($rule.precedence_class)" "rules.$($rule.rule_id)"))}
+        }
+    }
+    [pscustomobject][ordered]@{
+        validation_status=$(if($errors.Count){'INVALID'}else{'VALID'})
+        error_count=$errors.Count
+        errors=@($errors)
+        registry_versions=[ordered]@{
+            manifest_field=$loaded.manifest_field.registry_version
+            resolution_rule=$loaded.resolution_rule.registry_version
+            precedence=$loaded.precedence.registry_version
+        }
+    }
+}
+
+if ($MyInvocation.InvocationName -ne '.') {
+    $result=Test-ZOOSNormalizationRegistries
+    if ($result.validation_status -ne 'VALID') {
+        $result.errors | ForEach-Object {"$($_.code) $($_.message) [$($_.path)]"} | Write-Error
+        exit 1
+    }
+    "PASS: normalization registries valid (manifest_field=$($result.registry_versions.manifest_field), resolution_rule=$($result.registry_versions.resolution_rule), precedence=$($result.registry_versions.precedence))"
+}

@@ -1,0 +1,67 @@
+$ErrorActionPreference='Stop'
+$root=Split-Path (Split-Path $PSScriptRoot)
+. (Join-Path $PSScriptRoot 'Test-ZOOSNormalizationRegistries.ps1')
+
+function Copy-ZOOSDocument($Document) {
+    $Document | ConvertTo-Json -Depth 30 | ConvertFrom-Json
+}
+
+function Remove-ZOOSProperty($Object,[string]$Name) {
+    $Object.PSObject.Properties.Remove($Name)
+}
+
+$registryRoot=Join-Path $root 'runtime\registry'
+$base=[pscustomobject]@{
+    manifest_field=Get-ZOOSJsonDocument (Join-Path $registryRoot 'manifest_field_registry.yaml')
+    resolution_rule=Get-ZOOSJsonDocument (Join-Path $registryRoot 'resolution_rule_registry.yaml')
+    precedence=Get-ZOOSJsonDocument (Join-Path $registryRoot 'precedence_registry.yaml')
+}
+$fixtureRoot=Join-Path $root 'validation\fixtures\normalization_registries'
+$fixtures=@(Get-ChildItem -LiteralPath $fixtureRoot -Filter '*.json'|Sort-Object Name)
+foreach($fixtureFile in $fixtures) {
+    $fixture=Get-ZOOSJsonDocument $fixtureFile.FullName
+    $set=[pscustomobject]@{
+        manifest_field=Copy-ZOOSDocument $base.manifest_field
+        resolution_rule=Copy-ZOOSDocument $base.resolution_rule
+        precedence=Copy-ZOOSDocument $base.precedence
+    }
+    switch($fixture.mutation) {
+        'NONE' {}
+        'DUPLICATE_FIELD_NAME' {$set.manifest_field.fields[1].field_name=$set.manifest_field.fields[0].field_name}
+        'DUPLICATE_FIELD_ORDER' {$set.manifest_field.fields[1].field_order=$set.manifest_field.fields[0].field_order}
+        'DUPLICATE_RULE_ID' {$set.resolution_rule.rules[1].rule_id=$set.resolution_rule.rules[0].rule_id}
+        'UNKNOWN_TARGET_FIELD' {$set.resolution_rule.rules[0].target_field='unknown_field'}
+        'UNKNOWN_PRECEDENCE_CLASS' {$set.resolution_rule.rules[0].precedence_class='UNKNOWN_CLASS'}
+        'DUPLICATE_PRECEDENCE_RANK' {$set.precedence.precedence[1].precedence_rank=$set.precedence.precedence[0].precedence_rank}
+        'INVALID_REGISTRY_STATUS' {$set.manifest_field.status='EMPIRICALLY_VALIDATED'}
+        'INVALID_RULE_STATUS' {$set.resolution_rule.rules[0].rule_status='UNKNOWN'}
+        'MISSING_REGISTRY_VERSION' {Remove-ZOOSProperty $set.manifest_field 'registry_version'}
+        'MISSING_PRECEDENCE_DIRECTION' {Remove-ZOOSProperty $set.precedence 'rank_direction'}
+        default {throw "Unknown fixture mutation: $($fixture.mutation)"}
+    }
+    $result=Test-ZOOSNormalizationRegistries -RepositoryRoot $root -RegistrySet $set
+    if ($fixture.expected_status -eq 'VALID') {
+        if ($result.validation_status -ne 'VALID') {throw "Fixture $($fixture.fixture) expected VALID: $($result.errors|ConvertTo-Json -Compress)"}
+    } elseif ($fixture.expected_code -notin @($result.errors.code)) {
+        throw "Fixture $($fixture.fixture) expected $($fixture.expected_code), got $(@($result.errors.code)-join ',')"
+    }
+}
+
+$forward=[pscustomobject]@{
+    manifest_field=Copy-ZOOSDocument $base.manifest_field
+    resolution_rule=Copy-ZOOSDocument $base.resolution_rule
+    precedence=Copy-ZOOSDocument $base.precedence
+}
+$reverse=[pscustomobject]@{
+    manifest_field=Copy-ZOOSDocument $base.manifest_field
+    resolution_rule=Copy-ZOOSDocument $base.resolution_rule
+    precedence=Copy-ZOOSDocument $base.precedence
+}
+[array]::Reverse($reverse.precedence.precedence)
+$forwardRanks=@{};$reverseRanks=@{}
+foreach($entry in $forward.precedence.precedence){$forwardRanks[$entry.precedence_class]=$entry.precedence_rank}
+foreach($entry in $reverse.precedence.precedence){$reverseRanks[$entry.precedence_class]=$entry.precedence_rank}
+foreach($class in $forwardRanks.Keys){if($forwardRanks[$class] -ne $reverseRanks[$class]){throw "Declaration order changed precedence for $class"}}
+if((Test-ZOOSNormalizationRegistries -RepositoryRoot $root -RegistrySet $reverse).validation_status -ne 'VALID'){throw 'Reordered precedence registry did not validate'}
+
+"PASS: $($fixtures.Count) normalization registry fixtures and declaration-order determinism"
