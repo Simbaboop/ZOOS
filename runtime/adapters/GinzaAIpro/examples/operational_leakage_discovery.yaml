@@ -1,0 +1,14 @@
+{
+  "request_id": "GINZA-DEMO-001",
+  "business_context": "Controlled non-client service-business workflow fixture",
+  "suspected_operational_leakage": "a possible delay between intake and owner assignment",
+  "available_evidence": ["Fixture observation: one synthetic handoff record contains a delayed assignment timestamp."],
+  "known_assumptions": ["The fixture timestamps use a consistent clock."],
+  "geography": "Georgia",
+  "industry": "Service SMB",
+  "desired_decision": "TEST",
+  "time_horizon": "2026-08-07",
+  "owner": "Fixture Owner",
+  "council_preference": "optional",
+  "output_preference": "L2"
+}

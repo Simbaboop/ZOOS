@@ -4,6 +4,7 @@ required:
   - field_resolution
   - explicit_fields
   - inferred_fields
+  - unresolved_fields
   - level
   - route
   - engines
@@ -13,3 +14,4 @@ required:
   - output_contract
   - calibration_status
 field_labels: [USER-SUPPLIED, INFERRED, DEFAULTED, UNRESOLVED, OVERRIDDEN]
+confidence_states: [UNCALIBRATED]

@@ -1,0 +1,3 @@
+type: object
+required: [request_id, business_context, suspected_operational_leakage, available_evidence, known_assumptions, geography, industry, desired_decision, time_horizon, owner, council_preference, output_preference]
+allowed_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]

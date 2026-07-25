@@ -1,4 +1,4 @@
-﻿# ZOOS Local Knowledge and Calibration Repository
+# ZOOS Local Knowledge and Calibration Repository
 
 ZOOS is an LLM-applied opportunity intelligence system.
 
@@ -15,7 +15,7 @@ This repository preserves:
 
 ## Governing rule
 
-> Experience may update operational memory automatically.  
+> Experience may update operational memory automatically.
 > Experience may only change canon through an explicit evidence-gated amendment.
 
 ## Current priority
@@ -95,6 +95,18 @@ infrastructure around that canon:
 
 GinzaAIpro remains the primary active reference application. Stage 2 artifacts
 validate and implement the canonical specifications; they do not replace them.
+
+## Development phases
+
+ZOOS maturity is governed by the
+[Canonical Development Phases roadmap](08_Governance/ZOOS_Canonical_Development_Phases_v1.0.md).
+Stage 1 is ratified and frozen, Stage 2 infrastructure is implemented, and Stage 3
+is authorized as a production-oriented runtime foundation. Stages 4 and 5 remain
+gated; software maturity is not empirical maturity.
+
+Stage 3 runtime scope and local examples are documented in the
+[runtime guide](runtime/README.md). The foundation remains local, deterministic,
+human-governed, and `UNCALIBRATED`; it is not a production-completion claim.
 
 ## Change discipline
 

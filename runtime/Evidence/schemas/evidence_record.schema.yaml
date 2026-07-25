@@ -1,0 +1,4 @@
+type: object
+required: [evidence_id, run_id, source_type, source_reference, captured_at, observed_content, provenance, directness, recency, independence, reliability_label, contradiction_status, application, domain, geography, reviewer, notes]
+reliability_labels: [UNVERIFIED, LOW, MODERATE, HIGH]
+contradiction_statuses: [NONE, SUPPORTING, CONTRADICTORY]

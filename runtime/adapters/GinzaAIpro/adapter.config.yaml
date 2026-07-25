@@ -1,0 +1,6 @@
+adapter_id: GinzaAIpro
+version: "1.0"
+canonical_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]
+calibration_append: prohibited
+external_execution: prohibited
+default_application_only: GinzaAIpro

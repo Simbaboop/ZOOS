@@ -1,0 +1,4 @@
+type: object
+required: [contradiction_id, run_id, evidence_ids, description, materiality, resolution_status, resolution_method, reviewer, notes]
+materiality: [IMMATERIAL, MATERIAL]
+resolution_status: [OPEN, RESOLVED]

@@ -1,5 +1,10 @@
 # ZOOS Regression Validation
 
+Stage 3 expands blocking validation across invocation inference, governed engine
+metadata, evidence provenance and separation, canonical decision requirements,
+development phases, Generic runtime independence, and the bounded GinzaAIpro
+adapter. Existing Stage 2 categories remain blocking.
+
 Run all blocking checks:
 
 ```powershell

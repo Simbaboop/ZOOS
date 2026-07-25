@@ -6,8 +6,10 @@ optional:
   - domain
   - direction
   - depth
+  - opportunity_type
   - council_preference
   - explicit_engines
+  - output_preference
   - evidence
   - assumptions
   - decision
@@ -16,3 +18,4 @@ optional:
   - falsification_criteria
 allowed_levels: [L1, L2, L3, L4, L5]
 allowed_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]
+inference_labels: [EXPLICIT, INFERRED_STRONG, INFERRED_WEAK, UNRESOLVED]

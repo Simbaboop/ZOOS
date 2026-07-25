@@ -1,0 +1,14 @@
+{
+  "request_id": "GINZA-DEMO-002",
+  "business_context": "Synthetic handoff-integrity fixture; not Good Time Moving data",
+  "suspected_operational_leakage": "handoff fields may be incomplete in a bounded synthetic record set",
+  "available_evidence": ["Fixture-only observation: a synthetic record omits one handoff owner."],
+  "known_assumptions": ["Completeness can be checked without client systems."],
+  "geography": "Georgia",
+  "industry": "Moving services",
+  "desired_decision": "TEST",
+  "time_horizon": "2026-08-07",
+  "owner": "Fixture Owner",
+  "council_preference": "optional",
+  "output_preference": "L2"
+}

@@ -1,0 +1,2 @@
+type: object
+required: [request_id, zoos_run_id, normalized_manifest, selected_engines, evidence_summary, assumptions, contradictions, decision, rationale, next_action, falsification_criteria, owner, deadline, expected_evidence, confidence_state, calibration_status, output_references]

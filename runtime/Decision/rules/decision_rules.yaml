@@ -1,0 +1,5 @@
+version: "1.0"
+authority: "Subordinate to 06_Output/ZOOS_Output_Contracts_v1.0.md"
+allowed_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]
+fail_closed: true
+runtime_rules_do_not_override_canon: true

@@ -1,0 +1,3 @@
+type: object
+required: [manifest, selected_route, validated_evidence_bundle, unresolved_assumptions, material_contradictions, required_evidence, application_context, council_result, execution_constraints, requested_decision]
+allowed_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]

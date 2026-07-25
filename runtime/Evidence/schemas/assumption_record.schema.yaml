@@ -1,0 +1,3 @@
+type: object
+required: [assumption_id, run_id, statement, basis, materiality, testability, status, owner, resolution_requirement, notes]
+statuses: [OPEN, RESOLVED, REJECTED]

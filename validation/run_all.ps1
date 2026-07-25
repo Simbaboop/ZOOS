@@ -4,7 +4,7 @@ $reportDir=Join-Path $PSScriptRoot 'reports'
 New-Item -ItemType Directory -Path $reportDir -Force|Out-Null
 $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $report=Join-Path $reportDir "validation-$stamp.txt"
-$categories=@('terminology','metadata','links','invocation','ontology','engines','decisions','evidence','outputs','governance','reference_implementations','calibration','runtime')
+$categories=@('terminology','metadata','links','invocation','ontology','engines','decisions','evidence','outputs','governance','reference_implementations','calibration','phases','runtime','adapters')
 $failures=0
 "ZOOS validation $stamp"|Set-Content $report
 foreach($category in $categories){

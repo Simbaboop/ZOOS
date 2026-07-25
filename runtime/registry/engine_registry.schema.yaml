@@ -1,0 +1,4 @@
+type: array
+required: [engine_id, name, canonical_reference, status, purpose, accepted_inputs, emitted_outputs, supported_levels, supported_applications, invocation_triggers, exclusion_conditions, required_evidence, council_relationship, runtime_handler, version, owner, notes]
+allowed_statuses: [ACTIVE, PLACEHOLDER, DEPRECATED]
+implementation_metadata_not_canon: true

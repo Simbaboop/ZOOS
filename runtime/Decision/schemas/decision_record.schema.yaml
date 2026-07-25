@@ -1,0 +1,4 @@
+type: object
+required: [decision_id, run_id, decision, rationale, evidence_ids, assumption_ids, contradiction_ids, route, test_or_next_action, falsification_criteria, owner, deadline, expected_evidence, confidence_state, calibration_status, council_used, council_result_reference, created_at, status]
+allowed_decisions: [REJECT, ROUTE, TEST, MONITOR, SCALE, PARTNER, BUILD, ARCHIVE]
+confidence_states: [UNCALIBRATED]

@@ -1,171 +1,91 @@
 param(
-    [Parameter(Mandatory)][string]$InputPath,
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\outputs')
+    [Parameter(Mandatory,ParameterSetName='File')][string]$InputPath,
+    [Parameter(Mandatory,ParameterSetName='NaturalLanguage')][string]$Request,
+    [string]$Level,[string]$Geography,[string]$Domain,[string]$Direction,[string]$Depth,
+    [string]$CouncilPreference,[string[]]$ExplicitEngines,[string]$OutputPreference,
+    [string]$OutputDirectory=(Join-Path $PSScriptRoot '..\outputs'),[switch]$ValidationOnly
 )
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Common\ZOOS.Common.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\Parse-ZOOSInvocation.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\Normalize-ZOOSManifest.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\Test-ZOOSInvocation.ps1')
+. (Join-Path $PSScriptRoot 'Engines\Get-ZOOSEngineRegistry.ps1')
+. (Join-Path $PSScriptRoot '..\Evidence\src\New-ZOOSEvidenceRecord.ps1')
+. (Join-Path $PSScriptRoot '..\Evidence\src\New-ZOOSAssumptionRecord.ps1')
+. (Join-Path $PSScriptRoot '..\Evidence\src\Add-ZOOSEvidenceToBundle.ps1')
+. (Join-Path $PSScriptRoot '..\Evidence\src\Test-ZOOSEvidenceBundle.ps1')
+. (Join-Path $PSScriptRoot '..\Decision\src\Invoke-ZOOSDecisionEngine.ps1')
 
-$ErrorActionPreference = 'Stop'
-
-function Read-SimpleYaml {
-    param([string]$Path)
-    $data = [ordered]@{}
-    $currentList = $null
-    foreach ($line in Get-Content -LiteralPath $Path -Encoding utf8) {
-        if ($line -match '^\s*#' -or [string]::IsNullOrWhiteSpace($line)) { continue }
-        if ($line -match '^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$') {
-            $key = $Matches[1]; $value = $Matches[2].Trim()
-            if ($value -eq '') { $data[$key] = @(); $currentList = $key }
-            else { $data[$key] = $value.Trim('"'); $currentList = $null }
-        } elseif ($currentList -and $line -match '^\s*-\s*(.+)$') {
-            $data[$currentList] += $Matches[1].Trim().Trim('"')
-        } else { throw "Unsupported input YAML line: $line" }
-    }
-    return $data
+$input=if($PSCmdlet.ParameterSetName -eq 'File'){Read-ZOOSDataFile (Resolve-Path -LiteralPath $InputPath).Path}else{[pscustomobject]@{request=$Request}}
+if(-not(Get-ZOOSProperty $input 'request')){throw 'request is required'}
+foreach($name in @('Level','Geography','Domain','Direction','Depth','CouncilPreference','OutputPreference')){
+    $inputName=($name -creplace '([A-Z])','_$1').TrimStart('_').ToLowerInvariant()
+    if(-not(Get-Variable $name -ValueOnly -ErrorAction SilentlyContinue)){$value=Get-ZOOSProperty $input $inputName;if($value){Set-Variable $name $value}}
 }
+if(-not $ExplicitEngines){$ExplicitEngines=@(Get-ZOOSProperty $input 'explicit_engines' @())}
+$parsed=Parse-ZOOSInvocation -Request $input.request -Level $Level -Geography $Geography -Domain $Domain -Direction $Direction -Depth $Depth -CouncilPreference $CouncilPreference -ExplicitEngines $ExplicitEngines -OutputPreference $OutputPreference
+Test-ZOOSInvocation $parsed|Out-Null
+$manifest=Normalize-ZOOSManifest $parsed
+$registry=@(Get-ZOOSEngineRegistry)
+$engines=@(Select-ZOOSEngineRoute -Registry $registry -Level $manifest.level -Application $manifest.application -ExplicitEngines $manifest.requested_engines)
+if($manifest.council_mode -eq 'REQUIRED' -and 'dynamic-council-orchestrator' -notin $engines){$engines+='dynamic-council-orchestrator'}
+$manifest|Add-Member -NotePropertyName engines -NotePropertyValue @($engines)
 
-$resolvedInput = (Resolve-Path -LiteralPath $InputPath).Path
-$input = Read-SimpleYaml $resolvedInput
-if (-not $input.request) { throw 'request is required' }
-
-$registryPath = Join-Path $PSScriptRoot 'engine_registry.json'
-$registryObject = Get-Content -LiteralPath $registryPath -Raw | ConvertFrom-Json
-$registry = @{}
-$registryObject.PSObject.Properties | ForEach-Object { $registry[$_.Name] = $_.Value }
-$allowedLevels = @('L1','L2','L3','L4','L5')
-$allowedDecisions = @('REJECT','ROUTE','TEST','MONITOR','SCALE','PARTNER','BUILD','ARCHIVE')
-
-$level = if ($input.level) { $input.level }
-    elseif ($input.direction -match 'regulated|irreversible|constitutional') { 'L4' }
-    elseif ($input.direction -match 'comparative|cross-sector') { 'L3' }
-    else { 'L2' }
-if ($level -notin $allowedLevels) { throw "Unknown level: $level" }
-
-$defaultEngines = @('manifest-validation','observation','evidence-classification','negation','ecosystem-routing','decision','knowledge-update','supervisor-run-integrity')
-if ($level -in @('L3','L4','L5')) { $defaultEngines += @('environmental-scan','signal-detection','pattern-recognition','opportunity-discovery','evidence-balance','falsification','risk-analysis','scoring','calibration') }
-if ($level -in @('L4','L5')) { $defaultEngines += @('governance-review','cosmos-validation-interface') }
-if ($level -eq 'L5') { $defaultEngines += 'autonomous-discovery' }
-
-$engines = if ($input.explicit_engines.Count) { @($input.explicit_engines) } else { @($defaultEngines) }
-foreach ($engine in $engines) {
-    if (-not $registry.ContainsKey($engine)) { throw "Unknown engine: $engine" }
+$bundle=Add-ZOOSEvidenceToBundle -RunId $manifest.run_id
+foreach($text in @(Get-ZOOSProperty $input 'evidence' @())){
+    $record=New-ZOOSEvidenceRecord -RunId $manifest.run_id -SourceType 'USER_SUPPLIED' -SourceReference $(if($InputPath){$InputPath}else{'direct invocation'}) -ObservedContent $text -Provenance 'USER_SUPPLIED_INPUT' -Application $manifest.application
+    $bundle=Add-ZOOSEvidenceToBundle -Bundle $bundle -Evidence $record
 }
-
-$councilRequested = $input.council_preference -eq 'required'
-$councilRequired = $level -in @('L4','L5') -and $input.direction -match 'regulated|irreversible|constitutional'
-$councilMode = if ($councilRequested -or $councilRequired) { 'REQUIRED' } else { 'OFF' }
-if ($councilMode -eq 'REQUIRED' -and 'dynamic-council-orchestrator' -notin $engines) { $engines += 'dynamic-council-orchestrator' }
-
-$decision = if ($input.decision) { $input.decision } else { 'MONITOR' }
-if ($decision -notin $allowedDecisions) { throw "Unknown decision: $decision" }
-
-$route = if ($input.domain -match 'GinzaAIpro|SMB') { 'GinzaAIpro' }
-    elseif ($input.domain -match 'compliance') { 'QUALIFIED_PROFESSIONAL_REVIEW' }
-    elseif ($input.domain -match 'SIMYLE') { 'SIMYLE' }
-    else { 'GENERIC_DISCOVERY' }
-
-$fieldResolution = [ordered]@{
-    request = 'USER-SUPPLIED'
-    level = if ($input.level) { 'USER-SUPPLIED' } else { 'INFERRED' }
-    geography = if ($input.geography) { 'USER-SUPPLIED' } else { 'UNRESOLVED' }
-    domain = if ($input.domain) { 'USER-SUPPLIED' } else { 'INFERRED' }
-    engines = if ($input.explicit_engines.Count) { 'OVERRIDDEN' } else { 'DEFAULTED' }
-    council_mode = if ($input.council_preference) { 'USER-SUPPLIED' } else { 'DEFAULTED' }
+foreach($text in @(Get-ZOOSProperty $input 'assumptions' @())){
+    $record=New-ZOOSAssumptionRecord -RunId $manifest.run_id -Statement $text -Basis 'USER_SUPPLIED'
+    $bundle=Add-ZOOSEvidenceToBundle -Bundle $bundle -Assumption $record
 }
-
-$evidence = @($input.evidence)
-$assumptions = @($input.assumptions)
-$requiredEvidence = if ($evidence.Count) { @() } else { @('Source-linked evidence relevant to the request') }
-$runId = 'ZOOS-' + [guid]::NewGuid().ToString('N').Substring(0,12).ToUpperInvariant()
-
-$manifest = [ordered]@{
-    run_id = $runId
-    request = $input.request
-    field_resolution = $fieldResolution
-    explicit_fields = @($fieldResolution.Keys | Where-Object { $fieldResolution[$_] -in @('USER-SUPPLIED','OVERRIDDEN') })
-    inferred_fields = @($fieldResolution.Keys | Where-Object { $fieldResolution[$_] -in @('INFERRED','DEFAULTED') })
-    level = $level
-    route = $route
-    engines = @($engines | Select-Object -Unique)
-    council_mode = $councilMode
-    evidence = $evidence
-    assumptions = $assumptions
-    required_evidence = $requiredEvidence
-    decision = $decision
-    output_contract = $level
-    confidence_state = 'UNCALIBRATED'
-    calibration_status = 'UNCALIBRATED'
-    falsification_criteria = if ($input.falsification_criteria) { $input.falsification_criteria } else { 'TBD — measurable falsifier required before TEST, BUILD, or SCALE' }
-    owner = if ($input.owner) { $input.owner } else { 'UNRESOLVED' }
-    deadline = if ($input.deadline) { $input.deadline } else { 'UNRESOLVED' }
+$bundle=Test-ZOOSEvidenceBundle -Bundle $bundle -AllowEmpty
+$decision=Get-ZOOSProperty $input 'decision' $manifest.decision_requested
+if(-not $decision){$decision='MONITOR'}
+$requiredEvidence=if(@($bundle.evidence).Count){@()}else{@('Source-linked evidence relevant to the request')}
+$owner=Get-ZOOSProperty $input 'owner' 'UNRESOLVED';$deadline=Get-ZOOSProperty $input 'deadline' 'UNRESOLVED'
+$falsifier=Get-ZOOSProperty $input 'falsification_criteria'
+$action=switch($decision){
+    'TEST' {[pscustomobject]@{test=(Get-ZOOSProperty $input 'test' 'One bounded minimum sufficient test');owner=$owner;deadline=$deadline;expected_evidence=@(Get-ZOOSProperty $input 'expected_evidence' @('Observed result from preregistered test'));falsification_criteria=$falsifier}}
+    'ROUTE' {[pscustomobject]@{destination=(Get-ZOOSProperty $input 'destination' $manifest.route);owner=$owner}}
+    'REJECT' {[pscustomobject]@{reason=(Get-ZOOSProperty $input 'reason' 'Evidence does not justify progression');reconsideration_condition=(Get-ZOOSProperty $input 'reconsideration_condition' 'Material new evidence')}}
+    default {[pscustomobject]@{condition=(Get-ZOOSProperty $input 'monitor_condition' 'Evidence state remains unresolved');trigger=(Get-ZOOSProperty $input 'monitor_trigger' 'Material new evidence');review_date=(Get-ZOOSProperty $input 'review_date' 'NEXT_RELEVANT_EVENT');owner=$owner}}
 }
+$decisionInput=[pscustomobject]@{manifest=$manifest;selected_route=$manifest.route;validated_evidence_bundle=$bundle;unresolved_assumptions=@($bundle.assumptions|Where-Object{$_.status -eq 'OPEN'});material_contradictions=@($bundle.contradictions);required_evidence=$requiredEvidence;application_context=$manifest.application;council_result=$null;execution_constraints=[pscustomobject]@{council_required=($manifest.council_mode -eq 'REQUIRED')};requested_decision=$decision;test_or_next_action=$action;rationale='Deterministic Stage 3 synthesis from the normalized manifest and validated local evidence bundle.'}
+if($manifest.council_mode -eq 'REQUIRED'){$decisionInput.council_result=[pscustomobject]@{reference='LOCAL-COUNCIL-REQUIREMENT-ACKNOWLEDGED';status='REQUIRES_HUMAN_DELIBERATION'}}
+$decisionRecord=Invoke-ZOOSDecisionEngine $decisionInput
+if($ValidationOnly){return [pscustomobject]@{Manifest=$manifest;Engines=$engines;EvidenceBundle=$bundle;Decision=$decisionRecord;ValidationOnly=$true}}
 
-if ($decision -in @('TEST','BUILD','SCALE') -and $manifest.falsification_criteria -like 'TBD*') {
-    throw "$decision requires explicit falsification_criteria"
-}
+New-Item -ItemType Directory -Path $OutputDirectory -Force|Out-Null
+$jsonPath=Join-Path $OutputDirectory "$($manifest.run_id).json";$markdownPath=Join-Path $OutputDirectory "$($manifest.run_id).md"
+$result=[ordered]@{manifest=$manifest;selected_engines=$engines;evidence_bundle=$bundle;decision=$decisionRecord;calibration=[ordered]@{status='UNCALIBRATED';prediction_draft_status='DRAFT_NOT_APPENDED'}}
+$result|ConvertTo-Json -Depth 12|Set-Content -LiteralPath $jsonPath -Encoding utf8
+@"
+# ZOOS Run $($manifest.run_id)
 
-New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-$jsonPath = Join-Path $OutputDirectory "$runId.json"
-$markdownPath = Join-Path $OutputDirectory "$runId.md"
-$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $jsonPath -Encoding utf8
-
-$markdown = @"
-# ZOOS Run $runId
-
-- Level: $level
-- Route: $route
-- Council: $councilMode
-- Decision: $decision
+- Level: $($manifest.level)
+- Route: $($manifest.route)
+- Council: $($manifest.council_mode)
+- Decision: $($decisionRecord.decision)
 - Confidence: UNCALIBRATED
 - Calibration: UNCALIBRATED
 
 ## Request
 
-$($input.request)
-
-## Interpretation
-
-Field resolution is recorded in the machine-readable manifest.
+$($manifest.request)
 
 ## Evidence
 
-$(if($evidence.Count){$evidence -join "`n"}else{'INSUFFICIENT EVIDENCE — source-linked evidence is required.'})
-
-## Assumptions
-
-$(if($assumptions.Count){$assumptions -join "`n"}else{'None recorded.'})
+$(if($bundle.evidence.Count){$bundle.evidence.observed_content -join "`n"}else{'INSUFFICIENT EVIDENCE - source-linked evidence is required.'})
 
 ## Rationale
 
-The deterministic reference router selected the minimum configured route. This is a
-reference output, not an autonomous real-world authorization.
+$($decisionRecord.rationale)
 
 ## Next action
 
-Collect required evidence and obtain human authorization for consequential action.
-
-## Falsification criteria
-
-$($manifest.falsification_criteria)
-
-## Owner and deadline
-
-- Owner: $($manifest.owner)
-- Deadline: $($manifest.deadline)
-
-## Expected evidence
-
-$($requiredEvidence -join "`n")
-"@
-$markdown | Set-Content -LiteralPath $markdownPath -Encoding utf8
-
-$predictionDraft = $null
-if ($input.observable_prediction) {
-    $predictionDraft = [ordered]@{
-        prediction_id = 'DRAFT-' + $runId
-        run_id = $runId
-        prediction = $input.observable_prediction
-        confidence_stage = 'UNCALIBRATED'
-        status = 'DRAFT_NOT_APPENDED'
-    }
-}
-
-[pscustomobject]@{ Manifest=$manifest; JsonPath=$jsonPath; MarkdownPath=$markdownPath; PredictionDraft=$predictionDraft }
+$($decisionRecord.test_or_next_action|ConvertTo-Json -Compress)
+"@|Set-Content -LiteralPath $markdownPath -Encoding utf8
+[pscustomobject]@{Manifest=$manifest;Engines=$engines;EvidenceBundle=$bundle;Decision=$decisionRecord;JsonPath=$jsonPath;MarkdownPath=$markdownPath;PredictionDraft=[pscustomobject]@{status='DRAFT_NOT_APPENDED';confidence_state='UNCALIBRATED'}}
