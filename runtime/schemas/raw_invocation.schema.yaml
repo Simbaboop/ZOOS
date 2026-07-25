@@ -1,0 +1,23 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://zoos.local/schemas/raw_invocation.schema.yaml",
+  "schema_version":"1.0.0",
+  "contract_name":"RawInvocation",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_name","contract_version","invocation_id","received_at","source_type","raw_content"],
+  "properties":{
+    "contract_name":{"type":"string","const":"RawInvocation"},
+    "contract_version":{"type":"string","const":"1.0.0","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "invocation_id":{"type":"string","minLength":1},
+    "received_at":{"type":"string","format":"date-time"},
+    "source_type":{"type":"string","enum":["DIRECT","FILE","ADAPTER","API","SYSTEM"]},
+    "raw_content":{"type":"string"},
+    "source_reference":{"type":"string","minLength":1},
+    "submitted_by":{"type":"string","minLength":1},
+    "content_type":{"type":"string","minLength":1},
+    "encoding":{"type":"string","enum":["UTF-8"]},
+    "transport_metadata":{"type":"object"},
+    "correlation_id":{"type":"string","minLength":1}
+  }
+}

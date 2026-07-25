@@ -1,0 +1,8 @@
+{
+  "contract_name":"RawInvocation",
+  "contract_version":"1.0.0",
+  "invocation_id":"INV-001",
+  "received_at":"2026-07-25T12:00:00Z",
+  "source_type":"DIRECT",
+  "raw_content":"Run ZOOS\nRequest: Review this opportunity."
+}

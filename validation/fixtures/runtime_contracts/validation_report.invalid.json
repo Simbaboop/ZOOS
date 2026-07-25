@@ -1,0 +1,12 @@
+{
+  "contract":"ValidationReport",
+  "schema":"runtime/schemas/validation_report.schema.yaml",
+  "base_fixture":"validation_report.valid.json",
+  "cases":[
+    {"case":"invalid status enum","mutation":"INVALID_REPORT_STATUS","expected_code":"SCHEMA_ENUM"},
+    {"case":"invalid severity enum","mutation":"INVALID_FINDING_SEVERITY","expected_code":"SCHEMA_ENUM"},
+    {"case":"summary count mismatch","mutation":"SUMMARY_COUNT_MISMATCH","expected_code":"SUMMARY_COUNT_MISMATCH"},
+    {"case":"invalid report with no blocking finding","mutation":"INVALID_WITHOUT_BLOCKING","expected_code":"INVALID_REQUIRES_BLOCKING"},
+    {"case":"valid report containing a blocking finding","mutation":"VALID_WITH_BLOCKING","expected_code":"VALID_PROHIBITS_BLOCKING"}
+  ]
+}

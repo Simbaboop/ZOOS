@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://zoos.local/schemas/validation_report.schema.yaml",
+  "schema_version":"1.0.0",
+  "contract_name":"ValidationReport",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_name","contract_version","report_id","invocation_id","validated_object_type","validated_object_version","validated_at","validator_version","status","findings","summary"],
+  "properties":{
+    "contract_name":{"type":"string","const":"ValidationReport"},
+    "contract_version":{"type":"string","const":"1.0.0","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "report_id":{"type":"string","minLength":1},
+    "invocation_id":{"type":"string","minLength":1},
+    "validated_object_type":{"type":"string","enum":["RawInvocation","ParsedInvocation","NormalizedManifest","ResolutionTrace","ExecutionRequest","ExecutionContext"]},
+    "validated_object_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "validated_at":{"type":"string","format":"date-time"},
+    "validator_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "status":{"type":"string","enum":["valid","valid_with_warnings","invalid","indeterminate"]},
+    "findings":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["finding_id","severity","code","message","field_path","blocking"],"properties":{"finding_id":{"type":"string","minLength":1},"severity":{"type":"string","enum":["info","warning","error","fatal"]},"code":{"type":"string","minLength":1},"message":{"type":"string","minLength":1},"field_path":{"type":"string","minLength":1},"rule_reference":{"type":"string","minLength":1},"evidence":{"type":"array","items":{"type":"string","minLength":1}},"blocking":{"type":"boolean"},"recommended_action":{"type":"string","minLength":1}}}},
+    "summary":{"type":"object","additionalProperties":false,"required":["total","info","warning","error","fatal","blocking"],"properties":{"total":{"type":"integer","minimum":0},"info":{"type":"integer","minimum":0},"warning":{"type":"integer","minimum":0},"error":{"type":"integer","minimum":0},"fatal":{"type":"integer","minimum":0},"blocking":{"type":"integer","minimum":0}}}
+  }
+}

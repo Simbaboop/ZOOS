@@ -1,0 +1,10 @@
+{
+  "contract_name":"ParsedInvocation",
+  "contract_version":"1.0.0",
+  "invocation_id":"INV-001",
+  "parser_version":"1.0.0",
+  "parsed_at":"2026-07-25T12:00:01Z",
+  "explicit_fields":[{"field_name":"level","value":"L2","source_order":1}],
+  "unresolved_tokens":[],
+  "parser_diagnostics":[]
+}

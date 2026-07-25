@@ -1,0 +1,31 @@
+{
+  "contract_name":"ResolutionTrace",
+  "contract_version":"1.0.0",
+  "trace_id":"TRACE-001",
+  "invocation_id":"INV-001",
+  "registry_versions":[
+    {"registry_name":"manifest_field_registry","registry_version":"1.0.0"},
+    {"registry_name":"precedence_registry","registry_version":"1.0.0"},
+    {"registry_name":"resolution_rule_registry","registry_version":"1.0.0"}
+  ],
+  "started_at":"2026-07-25T12:00:01Z",
+  "completed_at":"2026-07-25T12:00:02Z",
+  "field_resolutions":[
+    {
+      "field_name":"request",
+      "declaration_order":2,
+      "candidate_values":[
+        {"candidate_id":"CAND-001","value":"Review this opportunity.","source":"request","source_order":1,"declaration_order":1,"precedence_rank":3,"disposition":"SELECTED"}
+      ],
+      "selected_value":"Review this opportunity.",
+      "selected_source":"request",
+      "resolution_rule_id":"INV-EXPLICIT-REQUEST-001",
+      "precedence_class":"VALID_USER_SUPPLIED",
+      "precedence_rank":3,
+      "resolution_status":"RESOLVED",
+      "reason":"Explicit request selected by registered precedence."
+    }
+  ],
+  "conflicts":[],
+  "diagnostics":[]
+}

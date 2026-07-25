@@ -1,0 +1,20 @@
+{
+  "contract_name": "ResolutionTrace",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/resolution_trace.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Provide an ordered auditable record of every canonical field resolution.",
+  "producer": "Normalization and resolution",
+  "consumers": ["Validation","Audit","Debugging","Calibration","Governance review"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Resolution start","ends":"Audit retention expiry","immutable_after":"Resolution completion"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Unselected values are omitted; unresolved and conflict statuses are explicit."},
+  "deterministic_order": ["contract_name","contract_version","trace_id","invocation_id","registry_versions","started_at","completed_at","field_resolutions","conflicts","diagnostics"],
+  "required_fields": ["contract_name","contract_version","trace_id","invocation_id","registry_versions","started_at","completed_at","field_resolutions","conflicts","diagnostics"],
+  "optional_fields": [],
+  "field_semantics": {"registry_versions":"Canonical-name ordered registry version records.","field_resolutions":"Registry-order field decisions.","candidate_values":"Candidates ordered by precedence rank, source order, then declaration order.","conflicts":"Conflict records retaining all competing candidate identifiers."},
+  "invariants": ["field resolutions are uniquely and deterministically ordered","each manifest field maps to a trace entry","all decisions and losing candidates remain auditable","rule IDs and precedence classes resolve against Phase 1 registries","registry versions are recorded","conflicts retain losing candidates"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","Trace history is never silently coerced or discarded."],
+  "prohibited_responsibilities": ["act as canonical manifest","execute policy","authorize execution","overwrite source data","omit losing conflict candidates"]
+}

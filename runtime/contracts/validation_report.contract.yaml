@@ -1,0 +1,20 @@
+{
+  "contract_name": "ValidationReport",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/validation_report.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Report structured non-mutating validation outcomes for a canonical object.",
+  "producer": "Validation",
+  "consumers": ["Authorization","Reporting","Audit","Diagnostics"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Validation start","ends":"Audit retention expiry","immutable_after":"Validator emission"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Absent optional finding details are omitted; null is forbidden."},
+  "deterministic_order": ["contract_name","contract_version","report_id","invocation_id","validated_object_type","validated_object_version","validator_version","validated_at","status","findings","summary"],
+  "required_fields": ["contract_name","contract_version","report_id","invocation_id","validated_object_type","validated_object_version","validated_at","validator_version","status","findings","summary"],
+  "optional_fields": [],
+  "field_semantics": {"findings":"Ordered by severity rank, field path, then finding ID.","summary":"Counts exactly matching findings.","blocking":"Explicit indication that a finding prevents authorization."},
+  "invariants": ["validation is non-mutating","findings are structured and deterministic","summary equals findings","invalid has a blocking error or fatal finding","valid has no blocking findings","evidence is traceable when supplied"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","Finding codes remain stable within a major version."],
+  "prohibited_responsibilities": ["execute engines","rewrite manifest","apply hidden defaults","suppress findings","act as execution request"]
+}

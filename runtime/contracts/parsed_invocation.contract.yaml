@@ -1,0 +1,20 @@
+{
+  "contract_name": "ParsedInvocation",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/parsed_invocation.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Represent syntactically interpreted invocation content without applying policy.",
+  "producer": "Parser",
+  "consumers": ["Normalization and resolution"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Successful or diagnosable parse","ends":"Normalizer acceptance","immutable_after":"Parser emission"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Omitted values remain omitted; unresolved tokens are explicit objects."},
+  "deterministic_order": ["contract_name","contract_version","invocation_id","raw_invocation_reference","parser_version","parsed_at","explicit_fields","unresolved_tokens","recognized_directives","recognized_sections","duplicate_declarations","unknown_fields","source_locations","parser_diagnostics","parse_metadata"],
+  "required_fields": ["contract_name","contract_version","invocation_id","parser_version","parsed_at","explicit_fields","unresolved_tokens","parser_diagnostics"],
+  "optional_fields": ["raw_invocation_reference","recognized_directives","recognized_sections","duplicate_declarations","unknown_fields","source_locations","parse_metadata"],
+  "field_semantics": {"explicit_fields":"Ordered declarations supplied by the source.","unresolved_tokens":"Ordered tokens the parser could not interpret.","parser_diagnostics":"Structured, ordered parser findings.","duplicate_declarations":"All duplicate source declarations with source order retained."},
+  "invariants": ["explicit values remain distinguishable","omissions do not become defaults","unknown fields are retained or reported","duplicates are explicit","diagnostics are structured","no precedence or authorization"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","No silent coercion.","Deprecated fields remain documented until retirement."],
+  "prohibited_responsibilities": ["apply registry defaults","select precedence winners","resolve policy conflicts","authorize execution","mutate runtime state"]
+}

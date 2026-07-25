@@ -1,0 +1,12 @@
+{
+  "contract":"ExecutionContext",
+  "schema":"runtime/schemas/execution_context.schema.yaml",
+  "base_fixture":"execution_context.valid.json",
+  "cases":[
+    {"case":"unsupported environment","mutation":"UNSUPPORTED_ENVIRONMENT","expected_code":"SCHEMA_ENUM"},
+    {"case":"missing runtime version","mutation":"REMOVE_RUNTIME_VERSION","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"malformed registry-version map","mutation":"MALFORMED_REGISTRY_VERSION","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"secret-like prohibited field","mutation":"ADD_SECRET_FIELD","expected_code":"SECRET_PROPERTY_PROHIBITED"},
+    {"case":"invalid timestamp","mutation":"INVALID_CREATED_AT","expected_code":"TIMESTAMP_INVALID"}
+  ]
+}

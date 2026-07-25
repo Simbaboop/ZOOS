@@ -1,0 +1,12 @@
+{
+  "contract_name":"NormalizedManifest",
+  "contract_version":"1.0.0",
+  "manifest_version":"1.0.0",
+  "invocation_id":"INV-001",
+  "resolution_trace_reference":"TRACE-001",
+  "normalizer_version":"1.0.0",
+  "normalized_at":"2026-07-25T12:00:02Z",
+  "fields":[
+    {"field_name":"request","declaration_order":2,"value":"Review this opportunity.","value_state":"EXPLICIT","resolution_status":"RESOLVED"}
+  ]
+}

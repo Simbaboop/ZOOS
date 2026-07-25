@@ -1,0 +1,11 @@
+{
+  "contract":"ParsedInvocation",
+  "schema":"runtime/schemas/parsed_invocation.schema.yaml",
+  "base_fixture":"parsed_invocation.valid.json",
+  "cases":[
+    {"case":"missing parser version","mutation":"REMOVE_PARSER_VERSION","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"invalid explicit-fields structure","mutation":"INVALID_EXPLICIT_FIELDS","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"malformed diagnostic","mutation":"MALFORMED_DIAGNOSTIC","expected_code":"SCHEMA_ENUM"},
+    {"case":"invalid duplicate declaration structure","mutation":"INVALID_DUPLICATE_DECLARATION","expected_code":"SCHEMA_MIN_ITEMS"}
+  ]
+}

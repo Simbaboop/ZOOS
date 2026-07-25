@@ -1,0 +1,20 @@
+{
+  "contract_name": "ExecutionRequest",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/execution_request.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Represent validated, explicitly authorized work prepared for the execution layer.",
+  "producer": "Authorization or execute gate",
+  "consumers": ["Execution engine","Run controller"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Authorization evaluation","ends":"Execution completion or denial retention expiry","immutable_after":"Authorization emission"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Absent optional controls are omitted; null never implies authorization."},
+  "deterministic_order": ["contract_name","contract_version","execution_request_id","invocation_id","manifest_reference","validation_report_reference","execution_context_reference","authorized_at","authorization_status","validation_status","requested_operations","execution_profile","execution_level","requested_engines","output_contract","constraints","timeouts","human_approval_reference","authorization_metadata"],
+  "required_fields": ["contract_name","contract_version","execution_request_id","invocation_id","manifest_reference","validation_report_reference","execution_context_reference","authorized_at","authorization_status","validation_status","requested_operations"],
+  "optional_fields": ["execution_profile","execution_level","requested_engines","output_contract","constraints","timeouts","human_approval_reference","authorization_metadata"],
+  "field_semantics": {"authorization_status":"Explicit authorization outcome.","validation_status":"Referenced report status snapshot used for invariant validation.","requested_operations":"Structured operations ordered by operation_order."},
+  "invariants": ["authorized requests reference a non-invalid validation report","authorization is explicit","operations are structured and deterministic","unauthorized requests are not executable","references are non-empty","no hidden parser or normalizer behavior"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","Authorization transformations are explicit and auditable."],
+  "prohibited_responsibilities": ["perform execution","contain mutable runtime state","decide precedence","replace validation","infer authorization"]
+}

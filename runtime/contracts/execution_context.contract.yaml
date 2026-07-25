@@ -1,0 +1,20 @@
+{
+  "contract_name": "ExecutionContext",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/execution_context.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Represent reproducible runtime metadata and environmental state without secrets.",
+  "producer": "Run controller or authorization layer",
+  "consumers": ["Execution engine","Audit","Observability"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Execution preparation","ends":"Audit retention expiry","immutable_after":"Execution start"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Absent optional context is omitted; null does not override manifest semantics."},
+  "deterministic_order": ["contract_name","contract_version","context_id","invocation_id","trace_id","correlation_id","session_id","created_at","environment","runtime_version","registry_versions","schema_versions","operator","working_directory","feature_flags","resource_limits","deadline","locale","timezone","audit_metadata"],
+  "required_fields": ["contract_name","contract_version","context_id","invocation_id","trace_id","created_at","environment","runtime_version","registry_versions","schema_versions"],
+  "optional_fields": ["correlation_id","session_id","operator","working_directory","feature_flags","resource_limits","deadline","locale","timezone","audit_metadata"],
+  "field_semantics": {"environment":"Declared runtime environment enum.","registry_versions":"Canonical-name ordered registry versions.","schema_versions":"Canonical-name ordered schema versions.","audit_metadata":"Non-secret observability metadata."},
+  "invariants": ["identifiers are explicit","runtime and policy versions are recorded","environment is constrained","secrets are prohibited","context cannot modify manifest semantics","properties and version records are deterministic"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","Optional extensions require explicit schema support.","No silent context coercion."],
+  "prohibited_responsibilities": ["carry plaintext secrets","override manifest values","perform authorization","change routing","mutate invocation data"]
+}

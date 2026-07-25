@@ -4,4 +4,6 @@ foreach($v in @('Run ZOOS','Level','Intent Before Configuration','Inference Tran
 if($raw -match '(?m)^\| Call family'){throw 'Public call-family menu found'}
 & (Join-Path $PSScriptRoot 'Test-ZOOSNormalizationRegistries.ps1') | Out-Null
 & (Join-Path $PSScriptRoot 'Test-ZOOSNormalizationRegistryFixtures.ps1') | Out-Null
+& (Join-Path $PSScriptRoot 'Test-ZOOSRuntimeContracts.ps1') | Out-Null
+& (Join-Path $PSScriptRoot 'Test-ZOOSRuntimeContractFixtures.ps1') | Out-Null
 'Public invocation shape valid'

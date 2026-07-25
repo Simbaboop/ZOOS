@@ -1,0 +1,20 @@
+{
+  "contract_name": "NormalizedManifest",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/normalized_manifest.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Define the future canonical policy-resolved invocation without replacing the legacy manifest.",
+  "producer": "Normalization and resolution",
+  "consumers": ["Validation","Authorization"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Completion of deterministic resolution","ends":"Authorization decision","immutable_after":"Normalizer emission"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Null is forbidden; unresolved values use an explicit UNRESOLVED state and omit value."},
+  "deterministic_order": ["contract_name","contract_version","manifest_version","invocation_id","resolution_trace_reference","normalizer_version","normalized_at","fields","profile","execution_level","requested_engines","council_mode","focus","objective","domain","region","return_contract","evidence_requirements","constraints","metadata"],
+  "required_fields": ["contract_name","contract_version","manifest_version","invocation_id","normalized_at","normalizer_version","fields","resolution_trace_reference"],
+  "optional_fields": ["profile","execution_level","requested_engines","council_mode","focus","objective","domain","region","return_contract","evidence_requirements","constraints","metadata"],
+  "field_semantics": {"fields":"Ordered canonical field records aligned to the Phase 1 field registry.","resolution_trace_reference":"Non-empty reference to the accompanying ResolutionTrace.","manifest_version":"Version of the canonical manifest representation."},
+  "invariants": ["every field has one value or explicit unresolved state","field names align with the Phase 1 registry","provenance states are explicit","field order follows registry declaration order","unknown fields are rejected","same input and registry versions reproduce the same manifest","ZOOS-GAP-002 remains deferred"],
+  "compatibility": ["This draft does not replace runtime/schemas/manifest.schema.yaml.","Consumers validate supported major versions.","Unknown major versions fail closed.","Transformations are explicit and auditable."],
+  "prohibited_responsibilities": ["execute engines","mutate runtime state","authorize itself","conceal resolution history","replace the legacy manifest schema"]
+}

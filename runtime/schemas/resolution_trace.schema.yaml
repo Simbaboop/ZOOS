@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://zoos.local/schemas/resolution_trace.schema.yaml",
+  "schema_version":"1.0.0",
+  "contract_name":"ResolutionTrace",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_name","contract_version","trace_id","invocation_id","registry_versions","started_at","completed_at","field_resolutions","conflicts","diagnostics"],
+  "properties":{
+    "contract_name":{"type":"string","const":"ResolutionTrace"},
+    "contract_version":{"type":"string","const":"1.0.0","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "trace_id":{"type":"string","minLength":1},
+    "invocation_id":{"type":"string","minLength":1},
+    "registry_versions":{"type":"array","minItems":3,"items":{"type":"object","additionalProperties":false,"required":["registry_name","registry_version"],"properties":{"registry_name":{"type":"string","enum":["manifest_field_registry","precedence_registry","resolution_rule_registry"]},"registry_version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"}}}},
+    "started_at":{"type":"string","format":"date-time"},
+    "completed_at":{"type":"string","format":"date-time"},
+    "field_resolutions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["field_name","declaration_order","candidate_values","resolution_rule_id","precedence_class","precedence_rank","resolution_status","reason"],"properties":{"field_name":{"type":"string","minLength":1},"declaration_order":{"type":"integer","minimum":1},"candidate_values":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["candidate_id","value","source","source_order","declaration_order","precedence_rank","disposition"],"properties":{"candidate_id":{"type":"string","minLength":1},"value":{},"source":{"type":"string","minLength":1},"source_order":{"type":"integer","minimum":1},"declaration_order":{"type":"integer","minimum":1},"precedence_rank":{"type":"integer","minimum":1},"disposition":{"type":"string","enum":["SELECTED","REJECTED","OVERRIDDEN","CONFLICT"]}}}},"selected_value":{},"selected_source":{"type":"string","minLength":1},"resolution_rule_id":{"type":"string","minLength":1},"precedence_class":{"type":"string","minLength":1},"precedence_rank":{"type":"integer","minimum":1},"resolution_status":{"type":"string","enum":["RESOLVED","CONFLICT","UNRESOLVED","INVALID"]},"reason":{"type":"string","minLength":1}}}},
+    "conflicts":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["field_name","candidate_ids","reason"],"properties":{"field_name":{"type":"string","minLength":1},"candidate_ids":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string","minLength":1}},"reason":{"type":"string","minLength":1}}}},
+    "diagnostics":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string","minLength":1},"message":{"type":"string","minLength":1}}}}
+  }
+}

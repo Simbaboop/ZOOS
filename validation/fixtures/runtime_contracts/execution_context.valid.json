@@ -1,0 +1,19 @@
+{
+  "contract_name":"ExecutionContext",
+  "contract_version":"1.0.0",
+  "context_id":"CONTEXT-001",
+  "invocation_id":"INV-001",
+  "trace_id":"TRACE-001",
+  "created_at":"2026-07-25T12:00:04Z",
+  "environment":"TEST",
+  "runtime_version":"1.0.0",
+  "registry_versions":[
+    {"registry_name":"manifest_field_registry","registry_version":"1.0.0"},
+    {"registry_name":"precedence_registry","registry_version":"1.0.0"},
+    {"registry_name":"resolution_rule_registry","registry_version":"1.0.0"}
+  ],
+  "schema_versions":[
+    {"schema_name":"execution_context","schema_version":"1.0.0"},
+    {"schema_name":"normalized_manifest","schema_version":"1.0.0"}
+  ]
+}

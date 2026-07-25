@@ -1,0 +1,20 @@
+{
+  "contract_name": "RawInvocation",
+  "contract_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "schema_file": "runtime/schemas/raw_invocation.schema.yaml",
+  "status": "DRAFT",
+  "purpose": "Preserve an invocation exactly as received before semantic processing.",
+  "producer": "Invocation intake",
+  "consumers": ["Parser"],
+  "ownership": "ZOOS Runtime Contract Governance",
+  "lifecycle": {"begins":"Invocation receipt","ends":"Parser acceptance","immutable_after":"Creation"},
+  "serialization": {"format":"JSON or YAML","encoding":"UTF-8","timestamps":"ISO 8601 UTC","null_policy":"Optional absent values are omitted; null is forbidden."},
+  "deterministic_order": ["contract_name","contract_version","invocation_id","correlation_id","received_at","source_type","source_reference","submitted_by","content_type","encoding","raw_content","transport_metadata"],
+  "required_fields": ["contract_name","contract_version","invocation_id","received_at","source_type","raw_content"],
+  "optional_fields": ["source_reference","submitted_by","content_type","encoding","transport_metadata","correlation_id"],
+  "field_semantics": {"invocation_id":"Stable non-empty intake identifier.","received_at":"UTC receipt timestamp.","source_type":"Declared intake channel.","raw_content":"Unmodified received content.","transport_metadata":"Non-semantic transport facts without secrets."},
+  "invariants": ["raw_content preserves received content","no defaults or inferred fields","no routing, profile selection, field resolution, or authorization","identifiers are non-empty","received_at is ISO 8601"],
+  "compatibility": ["Consumers validate supported major versions.","Unknown major versions fail closed.","No silent coercion.","Optional extensions require an explicit schema rule."],
+  "prohibited_responsibilities": ["parse commands","normalize field names","infer values","resolve conflicts","apply precedence","authorize execution"]
+}

@@ -1,0 +1,12 @@
+{
+  "contract":"ResolutionTrace",
+  "schema":"runtime/schemas/resolution_trace.schema.yaml",
+  "base_fixture":"resolution_trace.valid.json",
+  "cases":[
+    {"case":"unknown resolution rule ID","mutation":"UNKNOWN_RULE_ID","expected_code":"RULE_UNKNOWN"},
+    {"case":"unknown precedence class","mutation":"UNKNOWN_PRECEDENCE_CLASS","expected_code":"PRECEDENCE_UNKNOWN"},
+    {"case":"duplicate field-resolution entry","mutation":"DUPLICATE_FIELD_RESOLUTION","expected_code":"FIELD_RESOLUTION_DUPLICATE"},
+    {"case":"invalid registry-version structure","mutation":"INVALID_REGISTRY_VERSION","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"losing conflict candidate omitted","mutation":"OMIT_CONFLICT_CANDIDATE","expected_code":"CONFLICT_CANDIDATE_MISSING"}
+  ]
+}

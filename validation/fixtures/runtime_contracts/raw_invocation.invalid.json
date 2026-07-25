@@ -1,0 +1,11 @@
+{
+  "contract":"RawInvocation",
+  "schema":"runtime/schemas/raw_invocation.schema.yaml",
+  "base_fixture":"raw_invocation.valid.json",
+  "cases":[
+    {"case":"missing invocation ID","mutation":"REMOVE_INVOCATION_ID","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"invalid timestamp","mutation":"INVALID_RECEIVED_AT","expected_code":"TIMESTAMP_INVALID"},
+    {"case":"unsupported source type","mutation":"UNSUPPORTED_SOURCE_TYPE","expected_code":"SCHEMA_ENUM"},
+    {"case":"unexpected top-level property","mutation":"ADD_UNEXPECTED_PROPERTY","expected_code":"SCHEMA_UNKNOWN_PROPERTY"}
+  ]
+}

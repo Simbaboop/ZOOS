@@ -1,0 +1,30 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://zoos.local/schemas/execution_request.schema.yaml",
+  "schema_version":"1.0.0",
+  "contract_name":"ExecutionRequest",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_name","contract_version","execution_request_id","invocation_id","manifest_reference","validation_report_reference","execution_context_reference","authorized_at","authorization_status","validation_status","requested_operations"],
+  "properties":{
+    "contract_name":{"type":"string","const":"ExecutionRequest"},
+    "contract_version":{"type":"string","const":"1.0.0","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "execution_request_id":{"type":"string","minLength":1},
+    "invocation_id":{"type":"string","minLength":1},
+    "manifest_reference":{"type":"string","minLength":1},
+    "validation_report_reference":{"type":"string","minLength":1},
+    "execution_context_reference":{"type":"string","minLength":1},
+    "authorized_at":{"type":"string","format":"date-time"},
+    "authorization_status":{"type":"string","enum":["authorized","denied","pending","conditional"]},
+    "validation_status":{"type":"string","enum":["valid","valid_with_warnings","invalid","indeterminate"]},
+    "requested_operations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["operation_id","operation_order","operation_type"],"properties":{"operation_id":{"type":"string","minLength":1},"operation_order":{"type":"integer","minimum":1},"operation_type":{"type":"string","minLength":1},"parameters":{"type":"object"}}}},
+    "execution_profile":{"type":"string","minLength":1},
+    "execution_level":{"type":"string","enum":["L1","L2","L3","L4","L5"]},
+    "requested_engines":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}},
+    "output_contract":{"type":"string","minLength":1},
+    "constraints":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}},
+    "timeouts":{"type":"object"},
+    "human_approval_reference":{"type":"string","minLength":1},
+    "authorization_metadata":{"type":"object"}
+  }
+}

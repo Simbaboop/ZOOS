@@ -1,0 +1,13 @@
+{
+  "contract_name":"ExecutionRequest",
+  "contract_version":"1.0.0",
+  "execution_request_id":"EXEC-001",
+  "invocation_id":"INV-001",
+  "manifest_reference":"MANIFEST-001",
+  "validation_report_reference":"REPORT-001",
+  "execution_context_reference":"CONTEXT-001",
+  "authorized_at":"2026-07-25T12:00:04Z",
+  "authorization_status":"authorized",
+  "validation_status":"valid",
+  "requested_operations":[{"operation_id":"OP-001","operation_order":1,"operation_type":"VALIDATION_ONLY"}]
+}

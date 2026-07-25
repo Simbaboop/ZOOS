@@ -1,0 +1,11 @@
+{
+  "contract":"NormalizedManifest",
+  "schema":"runtime/schemas/normalized_manifest.schema.yaml",
+  "base_fixture":"normalized_manifest.valid.json",
+  "cases":[
+    {"case":"missing manifest version","mutation":"REMOVE_MANIFEST_VERSION","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"unknown canonical field","mutation":"UNKNOWN_CANONICAL_FIELD","expected_code":"FIELD_UNKNOWN"},
+    {"case":"invalid field provenance","mutation":"INVALID_FIELD_PROVENANCE","expected_code":"SCHEMA_ENUM"},
+    {"case":"missing resolution trace reference","mutation":"REMOVE_TRACE_REFERENCE","expected_code":"SCHEMA_REQUIRED"}
+  ]
+}

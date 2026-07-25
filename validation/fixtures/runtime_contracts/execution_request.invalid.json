@@ -1,0 +1,11 @@
+{
+  "contract":"ExecutionRequest",
+  "schema":"runtime/schemas/execution_request.schema.yaml",
+  "base_fixture":"execution_request.valid.json",
+  "cases":[
+    {"case":"authorized request referencing invalid validation","mutation":"AUTHORIZED_INVALID_REPORT","expected_code":"AUTHORIZED_REQUIRES_VALIDATION"},
+    {"case":"missing execution context reference","mutation":"REMOVE_CONTEXT_REFERENCE","expected_code":"SCHEMA_REQUIRED"},
+    {"case":"empty requested operations","mutation":"EMPTY_OPERATIONS","expected_code":"SCHEMA_MIN_ITEMS"},
+    {"case":"invalid authorization status","mutation":"INVALID_AUTHORIZATION_STATUS","expected_code":"SCHEMA_ENUM"}
+  ]
+}
