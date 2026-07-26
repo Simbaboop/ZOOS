@@ -40,10 +40,19 @@ foreach($fixtureFile in $fixtures) {
         default {throw "Unknown fixture mutation: $($fixture.mutation)"}
     }
     $result=Test-ZOOSNormalizationRegistries -RepositoryRoot $root -RegistrySet $set
-    if ($fixture.expected_status -eq 'VALID') {
+    $expectedStatusProperty=$fixture.PSObject.Properties['expected_status']
+    $expectedCodeProperty=$fixture.PSObject.Properties['expected_code']
+    if ($null -ne $expectedStatusProperty) {
+        $expectedStatus="$($expectedStatusProperty.Value)"
+        if ($expectedStatus -ne 'VALID') {throw "Fixture $($fixture.fixture) has unsupported expected_status '$expectedStatus'"}
         if ($result.validation_status -ne 'VALID') {throw "Fixture $($fixture.fixture) expected VALID: $($result.errors|ConvertTo-Json -Compress)"}
-    } elseif ($fixture.expected_code -notin @($result.errors.code)) {
-        throw "Fixture $($fixture.fixture) expected $($fixture.expected_code), got $(@($result.errors.code)-join ',')"
+    } elseif ($null -ne $expectedCodeProperty) {
+        $expectedCode="$($expectedCodeProperty.Value)"
+        if ($expectedCode -notin @($result.errors.code)) {
+            throw "Fixture $($fixture.fixture) expected $expectedCode, got $(@($result.errors.code)-join ',')"
+        }
+    } else {
+        throw "Fixture $($fixture.fixture) must define expected_status or expected_code"
     }
 }
 

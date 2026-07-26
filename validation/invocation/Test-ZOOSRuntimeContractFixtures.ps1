@@ -10,7 +10,10 @@ function New-ZOOSFixtureError([string]$Code,[string]$Message,[string]$Path){[psc
 function Test-ZOOSRuntimeSchemaNode {
     param($Value,$Schema,[string]$Path='$')
     $errors=[System.Collections.Generic.List[object]]::new()
-    $types=if($Schema.PSObject.Properties['type']){@($Schema.type)}else{@()}
+    $types = @()
+    if ($Schema.PSObject.Properties['type']) {
+        $types = @($Schema.type)
+    }
     if($types.Count){
         $actual=if($null-eq$Value){'null'}elseif($Value-is[string]){'string'}elseif($Value-is[bool]){'boolean'}elseif($Value-is[byte]-or$Value-is[int16]-or$Value-is[int32]-or$Value-is[int64]){'integer'}elseif($Value-is[decimal]-or$Value-is[double]-or$Value-is[single]){'number'}elseif($Value-is[System.Array]){'array'}elseif($Value-is[pscustomobject]-or$Value-is[System.Collections.IDictionary]){'object'}else{'unknown'}
         if($actual-eq'integer'-and'number'-in$types){$actual='number'}
