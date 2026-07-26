@@ -7,7 +7,11 @@ param(
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Common\ZOOS.Common.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\New-ZOOSRawInvocation.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\Test-ZOOSRawInvocation.ps1')
 . (Join-Path $PSScriptRoot 'Invocation\Parse-ZOOSInvocation.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\Test-ZOOSParsedInvocation.ps1')
+. (Join-Path $PSScriptRoot 'Invocation\ConvertTo-ZOOSLegacyInvocationView.ps1')
 . (Join-Path $PSScriptRoot 'Invocation\Normalize-ZOOSManifest.ps1')
 . (Join-Path $PSScriptRoot 'Invocation\Test-ZOOSInvocation.ps1')
 . (Join-Path $PSScriptRoot 'Engines\Get-ZOOSEngineRegistry.ps1')
@@ -17,14 +21,29 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '..\Evidence\src\Test-ZOOSEvidenceBundle.ps1')
 . (Join-Path $PSScriptRoot '..\Decision\src\Invoke-ZOOSDecisionEngine.ps1')
 
-$input=if($PSCmdlet.ParameterSetName -eq 'File'){Read-ZOOSDataFile (Resolve-Path -LiteralPath $InputPath).Path}else{[pscustomobject]@{request=$Request}}
+$resolvedInputPath=if($PSCmdlet.ParameterSetName-eq'File'){(Resolve-Path -LiteralPath $InputPath).Path}else{$null}
+$input=if($resolvedInputPath){Read-ZOOSDataFile $resolvedInputPath}else{[pscustomobject]@{request=$Request}}
 if(-not(Get-ZOOSProperty $input 'request')){throw 'request is required'}
 foreach($name in @('Level','Geography','Domain','Direction','Depth','CouncilPreference','OutputPreference')){
     $inputName=($name -creplace '([A-Z])','_$1').TrimStart('_').ToLowerInvariant()
     if(-not(Get-Variable $name -ValueOnly -ErrorAction SilentlyContinue)){$value=Get-ZOOSProperty $input $inputName;if($value){Set-Variable $name $value}}
 }
 if(-not $ExplicitEngines){$ExplicitEngines=@(Get-ZOOSProperty $input 'explicit_engines' @())}
-$parsed=Parse-ZOOSInvocation -Request $input.request -Level $Level -Geography $Geography -Domain $Domain -Direction $Direction -Depth $Depth -CouncilPreference $CouncilPreference -ExplicitEngines $ExplicitEngines -OutputPreference $OutputPreference
+$rawContent=if($resolvedInputPath){Get-Content -LiteralPath $resolvedInputPath -Raw -Encoding utf8}else{
+    $received=[ordered]@{request=$Request}
+    foreach($pair in @(@('level',$Level),@('geography',$Geography),@('domain',$Domain),@('direction',$Direction),@('depth',$Depth),@('council_preference',$CouncilPreference),@('output_preference',$OutputPreference))){
+        if(-not[string]::IsNullOrWhiteSpace("$($pair[1])")){$received[$pair[0]]=$pair[1]}
+    }
+    if($ExplicitEngines){$received.explicit_engines=@($ExplicitEngines)}
+    $received|ConvertTo-Json -Depth 8 -Compress
+}
+$rawInvocation=New-ZOOSRawInvocation -RawContent $rawContent -SourceType $(if($resolvedInputPath){'FILE'}else{'DIRECT'}) -SourceReference $resolvedInputPath -ContentType $(if($resolvedInputPath){'application/yaml'}else{'application/json'}) -Encoding UTF-8
+$rawValidation=Test-ZOOSRawInvocation $rawInvocation
+if($rawValidation.validation_status-ne'VALID'){throw "RawInvocation contract invalid: $(@($rawValidation.errors.code)-join',')"}
+$canonicalParsed=Parse-ZOOSInvocation $rawInvocation
+$parsedValidation=Test-ZOOSParsedInvocation $canonicalParsed
+if($parsedValidation.validation_status-ne'VALID'){throw "ParsedInvocation contract invalid: $(@($parsedValidation.errors.code)-join',')"}
+$parsed=ConvertTo-ZOOSLegacyInvocationView $canonicalParsed
 Test-ZOOSInvocation $parsed|Out-Null
 $manifest=Normalize-ZOOSManifest $parsed
 $registry=@(Get-ZOOSEngineRegistry)

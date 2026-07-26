@@ -43,8 +43,9 @@ function Test-ZOOSRuntimeContracts {
         if($contract.contract_name -ne $definition.Name){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-006' "Expected contract name $($definition.Name)" $contractFile))}
         if($contract.contract_version -notmatch '^\d+\.\d+\.\d+$'){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-007' 'Invalid semantic contract version' $contractFile))}
         if($contract.schema_version -notmatch '^\d+\.\d+\.\d+$'){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-008' 'Invalid schema version' $contractFile))}
-        if($contract.contract_version-ne'1.0.0'){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-021' 'Phase 2 contract version must be 1.0.0' $contractFile))}
-        if($contract.schema_version-ne'1.0.0'){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-022' 'Phase 2 schema version must be 1.0.0' $contractFile))}
+        $expectedVersion=if($definition.Name-eq'ParsedInvocation'){'1.1.0'}else{'1.0.0'}
+        if($contract.contract_version-ne$expectedVersion){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-021' "Expected contract version $expectedVersion" $contractFile))}
+        if($contract.schema_version-ne$expectedVersion){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-022' "Expected schema version $expectedVersion" $contractFile))}
         if($contract.status -notin @('DRAFT','ACTIVE','DEPRECATED','RETIRED')){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-009' "Invalid status: $($contract.status)" $contractFile))}
         $expectedSchema="runtime/schemas/$schemaFile"
         if($contract.schema_file -ne $expectedSchema){$findings.Add((New-ZOOSContractFinding 'ZOOS-CON-010' "Expected schema reference $expectedSchema" $contractFile))}

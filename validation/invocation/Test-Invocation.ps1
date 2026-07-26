@@ -6,4 +6,5 @@ if($raw -match '(?m)^\| Call family'){throw 'Public call-family menu found'}
 & (Join-Path $PSScriptRoot 'Test-ZOOSNormalizationRegistryFixtures.ps1') | Out-Null
 & (Join-Path $PSScriptRoot 'Test-ZOOSRuntimeContracts.ps1') | Out-Null
 & (Join-Path $PSScriptRoot 'Test-ZOOSRuntimeContractFixtures.ps1') | Out-Null
+& (Join-Path $PSScriptRoot 'Test-ZOOSInvocationParsing.ps1') | Out-Null
 'Public invocation shape valid'

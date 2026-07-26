@@ -1,6 +1,8 @@
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . "$root\runtime\src\Invocation\Parse-ZOOSInvocation.ps1"
+. "$root\runtime\src\Invocation\Test-ZOOSParsedInvocation.ps1"
+. "$root\runtime\src\Invocation\ConvertTo-ZOOSLegacyInvocationView.ps1"
 . "$root\runtime\src\Invocation\Test-ZOOSInvocation.ps1"
 . "$root\runtime\src\Engines\Get-ZOOSEngineRegistry.ps1"
 . "$root\runtime\Evidence\src\New-ZOOSEvidenceRecord.ps1"
@@ -13,17 +15,24 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 function Assert-Throws([scriptblock]$Action,[string]$Pattern){$ok=$false;try{&$Action|Out-Null}catch{$ok=$_.Exception.Message -match $Pattern};if(-not$ok){throw "Expected failure matching: $Pattern"}}
 function Copy-Map($Map){$copy=[ordered]@{};foreach($key in $Map.Keys){$copy[$key]=$Map[$key]};$copy}
 $p=Parse-ZOOSInvocation -Request 'Find practical AI opportunities for moving companies in Georgia.'
-if($p.selected_level-ne'L2'-or$p.geography-ne'Georgia'){throw 'Natural-language-only parsing failed'}
+if((Test-ZOOSParsedInvocation $p).validation_status-ne'VALID'){throw 'Canonical parser contract failed'}
+if(@($p.parse_metadata.candidate_signals|Where-Object field_name -eq geography).Count-ne1){throw 'Geography candidate signal extraction failed'}
 $p=Parse-ZOOSInvocation -Request 'Compare options in Georgia' -Level L1
-if($p.selected_level-ne'L1'-or$p.explicit_fields.level.label-ne'EXPLICIT'){throw 'Explicit override failed'}
+if('level'-notin@($p.explicit_fields|ForEach-Object field_name)){throw 'Explicit input preservation failed'}
+$legacy=ConvertTo-ZOOSLegacyInvocationView $p
+if($legacy.selected_level-ne'L1'){throw 'Legacy explicit override failed'}
 $p=Parse-ZOOSInvocation -Request 'Find a bounded opportunity'
-if('geography'-notin$p.unresolved_fields){throw 'Unresolved geography was guessed'}
-if((Parse-ZOOSInvocation -Request 'Run GinzaAIpro operational leakage').application-ne'GinzaAIpro'){throw 'Named application routing failed'}
-if((Parse-ZOOSInvocation -Request 'Review this' -CouncilPreference required).council_preference-ne'required'){throw 'Council request failed'}
-Assert-Throws {Parse-ZOOSInvocation -Request x -Level L9} 'Malformed level'
-Assert-Throws {Parse-ZOOSInvocation -Request 'Run GinzaAIpro' -Domain Generic} 'Conflicting'
-$noEngine=Parse-ZOOSInvocation -Request 'Find an opportunity';if($null-ne$noEngine.explicit_engines){throw 'Hidden default engine in parser'}
-if(((Parse-ZOOSInvocation -Request 'Compare choices').inferred_fields|ConvertTo-Json)-match'\d+%'){throw 'Unsupported confidence percentage'}
+if($p.PSObject.Properties['selected_level']){throw 'Parser leaked execution-level policy'}
+$legacy=ConvertTo-ZOOSLegacyInvocationView (Parse-ZOOSInvocation -Request 'Run GinzaAIpro operational leakage')
+if($legacy.application-ne'GinzaAIpro'){throw 'Compatibility application routing failed'}
+$legacy=ConvertTo-ZOOSLegacyInvocationView (Parse-ZOOSInvocation -Request 'Review this' -CouncilPreference required)
+if($legacy.council_preference-ne'required'){throw 'Compatibility council request failed'}
+$malformed=Parse-ZOOSInvocation -Request x -Level L9
+if('ZOOS_PARSE_INVALID_EXPLICIT_VALUE'-notin@($malformed.parser_diagnostics.code)){throw 'Malformed explicit value diagnostic missing'}
+$conflict=Parse-ZOOSInvocation -Request 'Run GinzaAIpro' -Domain Generic
+Assert-Throws {ConvertTo-ZOOSLegacyInvocationView $conflict} 'Conflicting'
+$noEngine=Parse-ZOOSInvocation -Request 'Find an opportunity';if('explicit_engines'-in@($noEngine.explicit_fields|ForEach-Object field_name)){throw 'Hidden default engine in parser'}
+if(($p|ConvertTo-Json -Depth 20)-match'\d+%'){throw 'Unsupported confidence percentage'}
 
 $registry=@(Get-ZOOSEngineRegistry)
 if($registry.Count-ne26){throw "Expected 26 engines, got $($registry.Count)"}
