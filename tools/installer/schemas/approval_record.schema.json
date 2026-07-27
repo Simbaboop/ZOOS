@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zoos.local/installer/approval_record.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approving_authority",
+    "approved_run_id",
+    "approval_timestamp",
+    "source_commit",
+    "package_hash",
+    "target_path",
+    "approval_decision"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "approving_authority": {"type": "string", "minLength": 1},
+    "approved_run_id": {"type": "string", "minLength": 1},
+    "approval_timestamp": {"type": "string", "format": "date-time"},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "package_hash": {"type": "string", "pattern": "^[0-9A-F]{64}$"},
+    "target_path": {"type": "string", "minLength": 1},
+    "approval_decision": {"enum": ["APPROVE", "REJECT"]}
+  }
+}
+

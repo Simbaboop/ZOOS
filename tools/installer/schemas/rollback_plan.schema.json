@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zoos.local/installer/rollback_plan.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "target_path",
+    "target_existed",
+    "prior_inventory",
+    "backup_path",
+    "backup_required",
+    "backup_verified",
+    "rollback_method",
+    "created_at"
+  ],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "target_path": {"type": "string", "minLength": 1},
+    "target_existed": {"type": "boolean"},
+    "prior_inventory": {"type": "array"},
+    "backup_path": {"type": "string", "minLength": 1},
+    "backup_required": {"type": "boolean"},
+    "backup_verified": {"type": "boolean"},
+    "rollback_method": {
+      "enum": [
+        "Remove promoted installer-owned target",
+        "Restore verified same-run backup"
+      ]
+    },
+    "created_at": {"type": "string", "format": "date-time"}
+  }
+}

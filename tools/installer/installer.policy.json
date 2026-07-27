@@ -1,0 +1,43 @@
+{
+  "policy_version": "1.0.0",
+  "maximum_repair_passes": 3,
+  "maximum_transient_retries": 3,
+  "retry_delays_seconds": [1, 2, 4],
+  "allowlisted_repairs": [
+    "CREATE_INSTALLER_DIRECTORY",
+    "REBUILD_INSTALLER_REPORT",
+    "RESTORE_INSTALLER_STAGING_FROM_SAME_RUN",
+    "REMOVE_VERIFIED_STALE_LOCK",
+    "SELECT_WRITABLE_USER_STAGING",
+    "RETRY_TRANSIENT_OPERATION"
+  ],
+  "prohibited_actions": [
+    "ALTER_CANONICAL_SPECIFICATION",
+    "ALTER_ACCEPTED_CHANGE",
+    "ALTER_REGISTRY_SEMANTICS",
+    "ALTER_RUNTIME_CONTRACT_OR_SCHEMA",
+    "ALTER_PARSER_OR_NORMALIZER",
+    "ALTER_ROUTING_OR_EXECUTION_POLICY",
+    "REWRITE_GIT_HISTORY",
+    "DISCARD_DIRTY_WORKTREE",
+    "DELETE_UNKNOWN_USER_FILE",
+    "INSTALL_SYSTEM_WIDE_SOFTWARE",
+    "WEAKEN_SECURITY_CONTROL",
+    "EXPOSE_SECRET",
+    "PROMOTE_UNVALIDATED_STAGE",
+    "SUPPRESS_VALIDATION_FAILURE"
+  ],
+  "installer_owned_source_paths": [
+    "tools/installer/"
+  ],
+  "redaction_name_patterns": [
+    "secret",
+    "token",
+    "password",
+    "credential",
+    "apikey",
+    "api_key",
+    "private_key"
+  ]
+}
+

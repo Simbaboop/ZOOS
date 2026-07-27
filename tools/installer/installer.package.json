@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "installer_version": "1.0.2",
+  "zoos_source_commit": "7d88da35edcb921d49d1d99713be0a244b0e1878",
+  "zoos_accepted_tag": "zoos-phase4-architecture-prerequisites-approved",
+  "source_branch": "feature/zoos-complete-installer",
+  "supported_platforms": [
+    "Windows 10",
+    "Windows 11",
+    "Windows Server with PowerShell 5.1 or newer"
+  ],
+  "prerequisite_versions": {
+    "PowerShell": ">=5.1",
+    "Git": "required; repository-compatible version"
+  },
+  "required_paths": [
+    "runtime",
+    "runtime/registry",
+    "runtime/contracts",
+    "runtime/schemas",
+    "runtime/src",
+    "runtime/tests/run_tests.ps1",
+    "validation/run_all.ps1"
+  ],
+  "validation_commands": [
+    "validation/invocation/Test-ZOOSNormalizationRegistries.ps1",
+    "validation/invocation/Test-ZOOSNormalizationRegistryFixtures.ps1",
+    "validation/invocation/Test-ZOOSRuntimeContracts.ps1",
+    "validation/invocation/Test-ZOOSRuntimeContractFixtures.ps1",
+    "validation/invocation/Test-Invocation.ps1",
+    "runtime/tests/run_tests.ps1",
+    "validation/run_all.ps1"
+  ],
+  "package_generation_timestamp": "2026-07-27T12:00:00Z",
+  "supported_installation_modes": [
+    "Assess",
+    "Full",
+    "Resume",
+    "Repair",
+    "Verify",
+    "Approve",
+    "Promote",
+    "Rollback",
+    "Report"
+  ],
+  "manifest_self_hash_policy": "The manifest is the package hash anchor and is intentionally excluded from its own package_files list.",
+  "package_files": [
+    {"path":"fixtures/scenarios.json","sha256":"29DA0192FEEB0CD3D17007D5FBAB160CCD357F3DB467DA41EB7830F160981708"},
+    {"path":"installer.policy.json","sha256":"BA042D4F642900762A03A0E93A1E0873F2BA0C6D59228827105A2C6B403B0611"},
+    {"path":"Install-ZOOS.ps1","sha256":"0DD766DD34A453910EF82F0EDE67C60019E1BB590485F3FAA78DB891D73C338D"},
+    {"path":"README.md","sha256":"0DD235773E7204716B152B3C700E20427ECFAB58BA4AE67BDF0CC98164FBB442"},
+    {"path":"schemas/approval_record.schema.json","sha256":"089199A15B33DC0615660571CA86D81C333AAD143BD80BBBEF78817AC5D6F742"},
+    {"path":"schemas/rollback_plan.schema.json","sha256":"B5EB7BC9E347CF6E8C6AED4EC1EBFC6D82A260E9F5FDCC6C2F8A898E4494530D"},
+    {"path":"tests/run_tests.ps1","sha256":"3E5DA02D8DC6CEE77004B7ABA1E3E92C945EE3F6C077CF5F94F182EBA1528288"},
+    {"path":"ZOOS.Installer.psm1","sha256":"1A5A1A0531CD5D8D8DAD66D2E1799515E4F3B2F93A5BCCC16FC6533182D85A6C"}
+  ]
+}
