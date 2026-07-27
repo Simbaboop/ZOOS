@@ -115,6 +115,18 @@ function Test-ZOOSNormalizationRegistries {
         $fieldOrders=@($loaded.manifest_field.fields.field_order)
         foreach($duplicate in @($fieldNames|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-004' "Duplicate field name: $($duplicate.Name)" 'manifest_field_registry.yaml'))}
         foreach($duplicate in @($fieldOrders|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-005' "Duplicate field order: $($duplicate.Name)" 'manifest_field_registry.yaml'))}
+        foreach($field in @($loaded.manifest_field.fields)) {
+            if (-not $field.PSObject.Properties['value_production_mode']) {
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-015' "Field is missing value_production_mode: $($field.field_name)" "fields.$($field.field_name)"))
+            } elseif ($field.value_production_mode -notin @('RESOLVED','CONSTRUCTED')) {
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-016' "Invalid value_production_mode for $($field.field_name): $($field.value_production_mode)" "fields.$($field.field_name)"))
+            }
+        }
+        if ($loaded.manifest_field.PSObject.Properties['registry_version'] -and
+            -not [string]::IsNullOrWhiteSpace("$($loaded.manifest_field.registry_version)") -and
+            [version]$loaded.manifest_field.registry_version -lt [version]'1.1.0') {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'value_production_mode semantics require Manifest Field Registry version 1.1.0 or newer' 'manifest_field_registry.yaml'))
+        }
     }
     if ($loaded.precedence) {
         $classes=@($loaded.precedence.precedence.precedence_class)
@@ -128,10 +140,58 @@ function Test-ZOOSNormalizationRegistries {
     if ($loaded.resolution_rule) {
         $ruleIds=@($loaded.resolution_rule.rules.rule_id)
         foreach($duplicate in @($ruleIds|Group-Object|Where-Object Count -gt 1)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-006' "Duplicate rule identifier: $($duplicate.Name)" 'resolution_rule_registry.yaml'))}
+        $activeGenericRules=@($loaded.resolution_rule.rules|Where-Object{$_.rule_status -eq 'ACTIVE' -and $_.rule_scope -eq 'GENERIC_RESOLVED_FIELDS'})
+        if ($activeGenericRules.Count -ne 1) {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-018' "Exactly one active generic unresolved-preservation rule is required; found $($activeGenericRules.Count)" 'resolution_rule_registry.yaml'))
+        }
         foreach($rule in @($loaded.resolution_rule.rules)) {
             if ($rule.rule_status -notin @('ACTIVE','DEPRECATED','SUPERSEDED','RETIRED')) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-011' "Invalid rule status: $($rule.rule_status)" "rules.$($rule.rule_id)"))}
-            if ($loaded.manifest_field -and $rule.target_field -notin @($loaded.manifest_field.fields.field_name)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-007' "Unknown target field: $($rule.target_field)" "rules.$($rule.rule_id)"))}
-            if ($loaded.precedence -and $rule.precedence_class -notin @($loaded.precedence.precedence.precedence_class)) {$errors.Add((New-ZOOSRegistryError 'ZOOS-REG-008' "Unknown precedence class: $($rule.precedence_class)" "rules.$($rule.rule_id)"))}
+            if ($rule.rule_scope -eq 'FIELD') {
+                if (-not $rule.PSObject.Properties['target_field'] -or [string]::IsNullOrWhiteSpace("$($rule.target_field)")) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-019' "FIELD rule is missing target_field: $($rule.rule_id)" "rules.$($rule.rule_id)"))
+                } elseif ($loaded.manifest_field -and $rule.target_field -notin @($loaded.manifest_field.fields.field_name)) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-007' "Unknown target field: $($rule.target_field)" "rules.$($rule.rule_id)"))
+                } elseif ($loaded.manifest_field) {
+                    $target=@($loaded.manifest_field.fields|Where-Object field_name -eq $rule.target_field|Select-Object -First 1)
+                    if ($target.Count -and $target[0].value_production_mode -ne 'RESOLVED') {
+                        $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-017' "Ordinary rule targets CONSTRUCTED field: $($rule.target_field)" "rules.$($rule.rule_id)"))
+                    }
+                }
+                if (-not $rule.PSObject.Properties['precedence_class'] -or [string]::IsNullOrWhiteSpace("$($rule.precedence_class)")) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-020' "FIELD rule is missing candidate precedence: $($rule.rule_id)" "rules.$($rule.rule_id)"))
+                } elseif ($loaded.precedence -and $rule.precedence_class -notin @($loaded.precedence.precedence.precedence_class)) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-008' "Unknown precedence class: $($rule.precedence_class)" "rules.$($rule.rule_id)"))
+                }
+            } elseif ($rule.rule_scope -eq 'GENERIC_RESOLVED_FIELDS') {
+                if ($rule.PSObject.Properties['target_field']) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-021' "Generic unresolved rule must not fabricate target_field: $($rule.rule_id)" "rules.$($rule.rule_id)"))
+                }
+                if ($rule.PSObject.Properties['precedence_class']) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-022' "Generic unresolved rule must not use candidate precedence: $($rule.rule_id)" "rules.$($rule.rule_id)"))
+                }
+                $requiredPreservation=@('FIELD_IDENTITY','CANDIDATE_PROVENANCE','UNRESOLVED_REASON')
+                $actualPreservation=@()
+                if ($rule.PSObject.Properties['preserves']) {$actualPreservation=@($rule.preserves)}
+                $genericValid=(
+                    $rule.resolution_action -eq 'DECLARE_UNRESOLVED' -and
+                    $rule.trigger_conditions.operator -eq 'NO_ELIGIBLE_VALUE' -and
+                    $rule.trigger_conditions.input -eq 'current_field' -and
+                    $rule.PSObject.Properties['fail_closed_when_required'] -and
+                    $rule.fail_closed_when_required -eq $true -and
+                    (@($requiredPreservation|Where-Object{$_ -notin $actualPreservation}).Count -eq 0) -and
+                    $actualPreservation.Count -eq $requiredPreservation.Count
+                )
+                if (-not $genericValid) {
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-023' "Generic unresolved rule does not preserve the governed unresolved outcome: $($rule.rule_id)" "rules.$($rule.rule_id)"))
+                }
+            } else {
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-025' "Unknown or unsafe rule_scope: $($rule.rule_scope)" "rules.$($rule.rule_id)"))
+            }
+        }
+        if ($loaded.resolution_rule.PSObject.Properties['registry_version'] -and
+            -not [string]::IsNullOrWhiteSpace("$($loaded.resolution_rule.registry_version)") -and
+            [version]$loaded.resolution_rule.registry_version -lt [version]'1.1.0') {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'Generic unresolved-preservation semantics require Resolution Rule Registry version 1.1.0 or newer' 'resolution_rule_registry.yaml'))
         }
     }
     [pscustomobject][ordered]@{

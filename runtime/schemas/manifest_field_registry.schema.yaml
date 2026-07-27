@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://zoos.local/schemas/manifest_field_registry.schema.yaml",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version","registry_version","effective_date","status","fields"],
@@ -16,7 +16,7 @@
       "items":{
         "type":"object",
         "additionalProperties":false,
-        "required":["field_name","display_name","description","field_order","data_type","required","nullable","allow_empty","allowed_values","canonical_default","validation_rules","governing_authority","authority_version","registry_status"],
+        "required":["field_name","display_name","description","field_order","data_type","required","nullable","allow_empty","allowed_values","canonical_default","validation_rules","governing_authority","authority_version","registry_status","value_production_mode"],
         "properties":{
           "field_name":{"type":"string","pattern":"^[a-z][a-z0-9_]*$"},
           "display_name":{"type":"string","minLength":1},
@@ -31,7 +31,8 @@
           "validation_rules":{"type":"array","items":{"type":"string","minLength":1}},
           "governing_authority":{"type":"string","minLength":1},
           "authority_version":{"type":"string","minLength":1},
-          "registry_status":{"type":"string","enum":["ACTIVE","PROVISIONAL","DEPRECATED"]}
+          "registry_status":{"type":"string","enum":["ACTIVE","PROVISIONAL","DEPRECATED"]},
+          "value_production_mode":{"type":"string","enum":["RESOLVED","CONSTRUCTED"]}
         }
       }
     }

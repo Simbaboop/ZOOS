@@ -37,6 +37,17 @@ foreach($fixtureFile in $fixtures) {
         'INVALID_RULE_STATUS' {$set.resolution_rule.rules[0].rule_status='UNKNOWN'}
         'MISSING_REGISTRY_VERSION' {Remove-ZOOSProperty $set.manifest_field 'registry_version'}
         'MISSING_PRECEDENCE_DIRECTION' {Remove-ZOOSProperty $set.precedence 'rank_direction'}
+        'MISSING_PRODUCTION_MODE' {Remove-ZOOSProperty $set.manifest_field.fields[0] 'value_production_mode'}
+        'INVALID_PRODUCTION_MODE' {$set.manifest_field.fields[0].value_production_mode='PHASE_4'}
+        'MULTIPLE_PRODUCTION_MODES' {$set.manifest_field.fields[0].value_production_mode=@('RESOLVED','CONSTRUCTED')}
+        'ORDINARY_RULE_TARGETS_CONSTRUCTED' {$set.resolution_rule.rules[0].target_field='run_id'}
+        'MISSING_GENERIC_UNRESOLVED_RULE' {$set.resolution_rule.rules=@($set.resolution_rule.rules|Where-Object rule_scope -ne 'GENERIC_RESOLVED_FIELDS')}
+        'DUPLICATE_GENERIC_UNRESOLVED_RULE' {$set.resolution_rule.rules+=Copy-ZOOSDocument ($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS'|Select-Object -First 1);$set.resolution_rule.rules[-1].rule_id='INV-UNRESOLVED-PRESERVE-002'}
+        'UNRESOLVED_ASSIGNS_VALUE' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS').resolution_action='ASSIGN_CANDIDATE'}
+        'UNRESOLVED_USES_PRECEDENCE' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS')|Add-Member -NotePropertyName precedence_class -NotePropertyValue 'UNRESOLVED'}
+        'UNRESOLVED_FABRICATES_TARGET' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS')|Add-Member -NotePropertyName target_field -NotePropertyValue 'request'}
+        'UNSAFE_GENERIC_SCOPE' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS').rule_scope='ANY_FIELD'}
+        'SEMANTIC_VERSION_NOT_INCREMENTED' {$set.manifest_field.registry_version='1.0.0'}
         default {throw "Unknown fixture mutation: $($fixture.mutation)"}
     }
     $result=Test-ZOOSNormalizationRegistries -RepositoryRoot $root -RegistrySet $set
@@ -46,6 +57,16 @@ foreach($fixtureFile in $fixtures) {
         $expectedStatus="$($expectedStatusProperty.Value)"
         if ($expectedStatus -ne 'VALID') {throw "Fixture $($fixture.fixture) has unsupported expected_status '$expectedStatus'"}
         if ($result.validation_status -ne 'VALID') {throw "Fixture $($fixture.fixture) expected VALID: $($result.errors|ConvertTo-Json -Compress)"}
+        $expectedVersionsProperty=$fixture.PSObject.Properties['expected_registry_versions']
+        if ($null -ne $expectedVersionsProperty) {
+            foreach($registryName in @('manifest_field','resolution_rule','precedence')) {
+                $expectedVersionProperty=$expectedVersionsProperty.Value.PSObject.Properties[$registryName]
+                if ($null -eq $expectedVersionProperty) {throw "Fixture $($fixture.fixture) is missing expected registry version '$registryName'"}
+                if ("$($result.registry_versions[$registryName])" -ne "$($expectedVersionProperty.Value)") {
+                    throw "Fixture $($fixture.fixture) expected $registryName version $($expectedVersionProperty.Value), got $($result.registry_versions[$registryName])"
+                }
+            }
+        }
     } elseif ($null -ne $expectedCodeProperty) {
         $expectedCode="$($expectedCodeProperty.Value)"
         if ($expectedCode -notin @($result.errors.code)) {

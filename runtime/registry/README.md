@@ -35,3 +35,51 @@ Known legacy gap: `runtime/schemas/manifest.schema.yaml` requires `engines` and
 `required_evidence`, while normalization initially emits `requested_engines` and
 does not add `required_evidence`. Phase 1 records this discrepancy without changing
 runtime output.
+
+## P4-P1 registry governance prerequisites
+
+P4-P1 advances the Manifest Field Registry and Resolution Rule Registry to
+version `1.1.0`. The Precedence Registry remains at `1.0.0` because P4-P1 does
+not change its classes, ranks, or direction.
+
+Accepted registry versions are immutable. A semantic registry change requires a
+new registry version, schema and fixture validation, cross-registry validation,
+compatibility review, an accepted-change record, a Git commit, and an immutable
+acceptance tag. Published content must never be silently rewritten under an
+existing version.
+
+Every manifest field declares one durable `value_production_mode`:
+
+- `RESOLVED` means the value is selected from governed candidates through
+  registered resolution rules and registered precedence.
+- `CONSTRUCTED` means the value is assembled or derived later by the canonical
+  manifest builder.
+
+Ordinary `FIELD` rules may target only registered `RESOLVED` fields.
+`CONSTRUCTED` fields cannot be ordinary resolution-rule targets.
+
+The rule `INV-UNRESOLVED-PRESERVE-001` governs unresolved preservation across
+all `RESOLVED` fields. It uses `GENERIC_RESOLVED_FIELDS` scope and
+`DECLARE_UNRESOLVED`. It has no `target_field` and no `precedence_class`, so it
+does not fabricate a field, candidate, or precedence winner. It preserves field
+identity, candidate provenance, and the unresolved reason, and it fails closed
+when a required field has no eligible resolved value. Unresolved is a governed
+outcome, not an invented value.
+
+P4-P1 adds registry governance only. It does not execute rules or precedence,
+collect candidates, resolve conflicts, or produce runtime traces.
+
+The governed boundary remains:
+
+```text
+ParsedInvocation
+    ↓
+Registry-Driven Resolution
+    ├── ResolutionTrace
+    ↓
+Resolved Field Set
+```
+
+Phase 4 may later resolve fields and produce `ResolutionTrace`. Phase 5 owns
+`NormalizedManifest` construction. No standalone `ResolvedFieldSet` contract is
+authorized.
