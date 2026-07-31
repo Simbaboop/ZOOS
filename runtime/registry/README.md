@@ -69,6 +69,25 @@ outcome, not an invented value.
 P4-P1 adds registry governance only. It does not execute rules or precedence,
 collect candidates, resolve conflicts, or produce runtime traces.
 
+## P4-P2 Council policy prerequisites
+
+P4-P2 advances the Manifest Field Registry and Resolution Rule Registry to
+version `1.2.0`; their schemas also advance to `1.2.0`. The Precedence Registry
+and schema remain unchanged at `1.0.0`.
+
+The Manifest Field Registry owns the exact `council_mode` target vocabulary in
+deterministic order: `REQUIRED`, `OPTIONAL`, `OFF`. The Resolution Rule Registry
+owns the exact ordered mapping on `INV-EXPLICIT-COUNCIL-001`:
+
+- `required` -> `REQUIRED`;
+- `optional` -> `OPTIONAL`;
+- `off` -> `OFF`.
+
+Validation rejects incomplete, malformed, duplicate, ambiguous, or
+unregistered mappings. These artifacts govern future resolution input only.
+P4-P2 does not execute the mapping, construct candidates, compare precedence,
+resolve fields, or modify current Council or normalization runtime behavior.
+
 The governed boundary remains:
 
 ```text

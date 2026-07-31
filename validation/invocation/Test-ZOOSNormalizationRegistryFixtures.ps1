@@ -48,9 +48,18 @@ foreach($fixtureFile in $fixtures) {
         'UNRESOLVED_FABRICATES_TARGET' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS')|Add-Member -NotePropertyName target_field -NotePropertyValue 'request'}
         'UNSAFE_GENERIC_SCOPE' {($set.resolution_rule.rules|Where-Object rule_scope -eq 'GENERIC_RESOLVED_FIELDS').rule_scope='ANY_FIELD'}
         'SEMANTIC_VERSION_NOT_INCREMENTED' {$set.manifest_field.registry_version='1.0.0'}
+        'MISSING_COUNCIL_OPTIONAL_MAPPING' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';$rule.value_mapping=@($rule.value_mapping|Where-Object source_value -ne 'optional')}
+        'DUPLICATE_COUNCIL_SOURCE' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';$rule.value_mapping+=Copy-ZOOSDocument ($rule.value_mapping|Where-Object source_value -eq 'optional'|Select-Object -First 1)}
+        'AMBIGUOUS_COUNCIL_SOURCE' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';($rule.value_mapping|Where-Object source_value -eq 'off').source_value='optional'}
+        'DUPLICATE_COUNCIL_TARGET' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';($rule.value_mapping|Where-Object source_value -eq 'off').target_value='OPTIONAL'}
+        'UNKNOWN_COUNCIL_TARGET' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';($rule.value_mapping|Where-Object source_value -eq 'optional').target_value='UNKNOWN'}
+        'MALFORMED_COUNCIL_MAPPING' {$rule=$set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001';Remove-ZOOSProperty ($rule.value_mapping|Where-Object source_value -eq 'optional') 'target_value'}
+        'INVALID_COUNCIL_RULE_SHAPE' {($set.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001').target_field='level'}
         default {throw "Unknown fixture mutation: $($fixture.mutation)"}
     }
+    $setBefore=$set|ConvertTo-Json -Depth 30 -Compress
     $result=Test-ZOOSNormalizationRegistries -RepositoryRoot $root -RegistrySet $set
+    if(($set|ConvertTo-Json -Depth 30 -Compress)-cne$setBefore){throw "Registry validation mutated fixture input: $($fixture.fixture)"}
     $expectedStatusProperty=$fixture.PSObject.Properties['expected_status']
     $expectedCodeProperty=$fixture.PSObject.Properties['expected_code']
     if ($null -ne $expectedStatusProperty) {

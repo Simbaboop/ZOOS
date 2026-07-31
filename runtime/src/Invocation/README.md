@@ -28,6 +28,14 @@ identifiers, timestamps, and the identifier-derived raw reference. All
 consequential values, declaration order, candidate signals, unresolved tokens,
 and diagnostics remain. Hashtable keys in extension values are sorted.
 
+`ParsedInvocation` 1.2.0 attaches a non-empty `source_location` directly to
+every explicit declaration beside its value and `source_order`. That
+declaration-level location is authoritative provenance. The top-level
+`source_locations` collection remains only as a backward-compatible projection;
+downstream code must not join it to declarations by position, lexical order,
+field name alone, diagnostics, or inference. Versions 1.0.0 and 1.1.0 remain
+accepted where previously valid, without silent relabeling.
+
 Stable parser diagnostic codes are:
 
 - `ZOOS_PARSE_INVALID_INPUT`
@@ -40,8 +48,10 @@ Stable parser diagnostic codes are:
 
 Every emitted diagnostic records an ID, severity, code, message, and blocking
 status. Source location, affected field, and structured basis are included when
-available. `ParsedInvocation` 1.1.0 is a backward-compatible minor extension;
-existing 1.0.0 objects remain accepted.
+available. `ParsedInvocation` 1.2.0 is an additive minor extension. Existing
+1.0.0 and 1.1.0 objects remain accepted; 1.2.0 declarations require their own
+source location. Parser version 1.1.0 records the consequential additive output
+shape change.
 
 `ZOOS-GAP-002` remains deferred and is not touched by parsing.
 `ZOOS-GAP-P3-001` is a proposed bounded compatibility gap: direct callers that

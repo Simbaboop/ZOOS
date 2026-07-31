@@ -6,6 +6,8 @@
     {"case":"missing parser version","mutation":"REMOVE_PARSER_VERSION","expected_code":"SCHEMA_REQUIRED"},
     {"case":"invalid explicit-fields structure","mutation":"INVALID_EXPLICIT_FIELDS","expected_code":"SCHEMA_REQUIRED"},
     {"case":"malformed diagnostic","mutation":"MALFORMED_DIAGNOSTIC","expected_code":"SCHEMA_ENUM"},
-    {"case":"invalid duplicate declaration structure","mutation":"INVALID_DUPLICATE_DECLARATION","expected_code":"SCHEMA_MIN_ITEMS"}
+    {"case":"invalid duplicate declaration structure","mutation":"INVALID_DUPLICATE_DECLARATION","expected_code":"SCHEMA_MIN_ITEMS"},
+    {"case":"version 1.2 declaration missing source location","mutation":"REMOVE_EXPLICIT_SOURCE_LOCATION","expected_code":"ZOOS_PARSED_SOURCE_LOCATION_REQUIRED"},
+    {"case":"version 1.2 declaration has empty source location","mutation":"EMPTY_EXPLICIT_SOURCE_LOCATION","expected_code":"ZOOS_PARSED_SOURCE_LOCATION_EMPTY"}
   ]
 }

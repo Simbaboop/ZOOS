@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://zoos.local/schemas/resolution_rule_registry.schema.yaml",
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version","registry_version","effective_date","status","rules"],
@@ -34,6 +34,7 @@
               "input":{"type":"string","minLength":1}
             }
           },
+          "value_mapping":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["source_value","target_value"],"properties":{"source_value":{"type":"string","minLength":1},"target_value":{"type":"string","minLength":1}}}},
           "resolution_action":{"type":"string","enum":["ASSIGN_CANDIDATE","DERIVE_CANDIDATE","REQUIRE_CONFIRMATION","APPLY_CANONICAL_DEFAULT","REJECT_CANDIDATE","OVERRIDE_CANDIDATE","DECLARE_CONFLICT","DECLARE_UNRESOLVED"]},
           "confirmation_required":{"type":"boolean"},
           "preserves":{"type":"array","items":{"type":"string","enum":["FIELD_IDENTITY","CANDIDATE_PROVENANCE","UNRESOLVED_REASON"]}},

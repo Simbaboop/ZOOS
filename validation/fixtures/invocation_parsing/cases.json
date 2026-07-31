@@ -6,6 +6,7 @@
       "id": "valid_raw_explicit",
       "raw_content": "{\"request\":\"Compare options in Georgia\",\"level\":\"L1\",\"geography\":\"Georgia\"}",
       "expected_explicit_fields": ["request","level","geography"],
+      "expected_source_locations": ["json:1","json:40","json:53"],
       "expected_diagnostic_codes": [],
       "semantic_assertions": ["raw_preserved","explicit_preserved","no_policy_fields"]
     },
@@ -13,6 +14,7 @@
       "id": "invalid_raw_empty",
       "raw_content": "",
       "expected_explicit_fields": [],
+      "expected_source_locations": [],
       "expected_diagnostic_codes": ["ZOOS_PARSE_INVALID_INPUT"],
       "semantic_assertions": ["blocking_diagnostic"]
     },
@@ -20,6 +22,7 @@
       "id": "unresolved_token",
       "raw_content": "request: Review this\nunsupported syntax",
       "expected_explicit_fields": ["request"],
+      "expected_source_locations": ["line:1"],
       "expected_diagnostic_codes": ["ZOOS_PARSE_UNRESOLVED_TOKEN"],
       "semantic_assertions": ["unresolved_retained"]
     },
@@ -27,13 +30,23 @@
       "id": "duplicate_contradictory",
       "raw_content": "request: Review this\nlevel: L1\nlevel: L2",
       "expected_explicit_fields": ["request","level","level"],
+      "expected_source_locations": ["line:1","line:2","line:3"],
       "expected_diagnostic_codes": ["ZOOS_PARSE_DUPLICATE_DECLARATION","ZOOS_PARSE_CONTRADICTORY_EXPLICIT_INPUT"],
       "semantic_assertions": ["duplicates_retained"]
+    },
+    {
+      "id": "duplicate_same_value_distinct_locations",
+      "raw_content": "request: Review this\nlevel: L1\nlevel: L1",
+      "expected_explicit_fields": ["request","level","level"],
+      "expected_source_locations": ["line:1","line:2","line:3"],
+      "expected_diagnostic_codes": ["ZOOS_PARSE_DUPLICATE_DECLARATION"],
+      "semantic_assertions": ["duplicates_retained","duplicate_locations_distinct"]
     },
     {
       "id": "unknown_field",
       "raw_content": "request: Review this\ninvented_field: retained",
       "expected_explicit_fields": ["request","invented_field"],
+      "expected_source_locations": ["line:1","line:2"],
       "expected_diagnostic_codes": ["ZOOS_PARSE_UNKNOWN_FIELD"],
       "semantic_assertions": ["unknown_retained"]
     },
@@ -41,6 +54,7 @@
       "id": "malformed_explicit",
       "raw_content": "{\"request\":\"Review this\",\"level\":\"L9\",\"council_preference\":\"always\"}",
       "expected_explicit_fields": ["request","level","council_preference"],
+      "expected_source_locations": ["json:1","json:25","json:38"],
       "expected_diagnostic_codes": ["ZOOS_PARSE_INVALID_EXPLICIT_VALUE"],
       "semantic_assertions": ["malformed_not_accepted","blocking_diagnostic"]
     },
@@ -48,6 +62,7 @@
       "id": "candidate_signals",
       "raw_content": "Compare a regulated GinzaAIpro test in Georgia",
       "expected_explicit_fields": ["request"],
+      "expected_source_locations": ["raw_content"],
       "expected_diagnostic_codes": [],
       "semantic_assertions": ["candidate_signals_unaccepted","no_policy_fields"]
     }

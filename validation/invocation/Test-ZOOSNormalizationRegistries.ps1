@@ -122,10 +122,14 @@ function Test-ZOOSNormalizationRegistries {
                 $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-016' "Invalid value_production_mode for $($field.field_name): $($field.value_production_mode)" "fields.$($field.field_name)"))
             }
         }
+        $councilFields=@($loaded.manifest_field.fields|Where-Object field_name -eq 'council_mode')
+        if($councilFields.Count-ne1-or(@($councilFields[0].allowed_values)-join'|')-ne'REQUIRED|OPTIONAL|OFF'){
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-026' 'council_mode must own exactly REQUIRED, OPTIONAL, and OFF in deterministic order' 'fields.council_mode.allowed_values'))
+        }
         if ($loaded.manifest_field.PSObject.Properties['registry_version'] -and
             -not [string]::IsNullOrWhiteSpace("$($loaded.manifest_field.registry_version)") -and
-            [version]$loaded.manifest_field.registry_version -lt [version]'1.1.0') {
-            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'value_production_mode semantics require Manifest Field Registry version 1.1.0 or newer' 'manifest_field_registry.yaml'))
+            [version]$loaded.manifest_field.registry_version -lt [version]'1.2.0') {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'Council target-vocabulary semantics require Manifest Field Registry version 1.2.0 or newer' 'manifest_field_registry.yaml'))
         }
     }
     if ($loaded.precedence) {
@@ -188,10 +192,56 @@ function Test-ZOOSNormalizationRegistries {
                 $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-025' "Unknown or unsafe rule_scope: $($rule.rule_scope)" "rules.$($rule.rule_id)"))
             }
         }
+        $councilRules=@($loaded.resolution_rule.rules|Where-Object rule_id -eq 'INV-EXPLICIT-COUNCIL-001')
+        if($councilRules.Count-ne1){
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-027' "Exactly one INV-EXPLICIT-COUNCIL-001 rule is required; found $($councilRules.Count)" 'rules.INV-EXPLICIT-COUNCIL-001'))
+        } else {
+            $councilRule=$councilRules[0]
+            if($councilRule.rule_scope-ne'FIELD'-or$councilRule.target_field-ne'council_mode'-or$councilRule.trigger_conditions.input-ne'council_preference'-or$councilRule.resolution_action-ne'ASSIGN_CANDIDATE'-or$councilRule.precedence_class-ne'VALID_USER_SUPPLIED'){
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-033' 'Explicit Council rule shape differs from the governed FIELD mapping boundary' 'rules.INV-EXPLICIT-COUNCIL-001'))
+            }
+            $mappingProperty=$councilRule.PSObject.Properties['value_mapping']
+            $mappings=@()
+            if($null-eq$mappingProperty){
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-027' 'Explicit Council rule is missing value_mapping' 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+            } else {
+                $mappings=@($mappingProperty.Value)
+            }
+            $wellFormed=[System.Collections.Generic.List[object]]::new()
+            foreach($mapping in $mappings){
+                if(-not$mapping.PSObject.Properties['source_value']-or-not$mapping.PSObject.Properties['target_value']-or[string]::IsNullOrWhiteSpace("$($mapping.source_value)")-or[string]::IsNullOrWhiteSpace("$($mapping.target_value)")){
+                    $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-032' 'Council mapping item requires non-empty source_value and target_value' 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+                } else {
+                    $wellFormed.Add($mapping)
+                }
+            }
+            foreach($duplicate in @($wellFormed|Group-Object source_value|Where-Object Count -gt 1)){
+                $targets=@($duplicate.Group.target_value|Select-Object -Unique)
+                $code=if($targets.Count-gt1){'ZOOS-REG-029'}else{'ZOOS-REG-028'}
+                $message=if($targets.Count-gt1){"Ambiguous Council source mapping: $($duplicate.Name)"}else{"Duplicate Council source mapping: $($duplicate.Name)"}
+                $errors.Add((New-ZOOSRegistryError $code $message 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+            }
+            foreach($duplicate in @($wellFormed|Group-Object target_value|Where-Object Count -gt 1)){
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-030' "Council mapping is not one-to-one at target: $($duplicate.Name)" 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+            }
+            $councilField=@($loaded.manifest_field.fields|Where-Object field_name -eq 'council_mode'|Select-Object -First 1)
+            if($councilField.Count){
+                foreach($mapping in $wellFormed){
+                    if($mapping.target_value-notin@($councilField[0].allowed_values)){
+                        $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-031' "Council mapping target is not registered: $($mapping.target_value)" 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+                    }
+                }
+            }
+            $actualMapping=@($wellFormed|ForEach-Object{"$($_.source_value)->$($_.target_value)"})
+            $expectedMapping=@('required->REQUIRED','optional->OPTIONAL','off->OFF')
+            if(($actualMapping-join'|')-ne($expectedMapping-join'|')){
+                $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-027' 'Explicit Council mapping must contain the complete exact ordered three-value mapping' 'rules.INV-EXPLICIT-COUNCIL-001.value_mapping'))
+            }
+        }
         if ($loaded.resolution_rule.PSObject.Properties['registry_version'] -and
             -not [string]::IsNullOrWhiteSpace("$($loaded.resolution_rule.registry_version)") -and
-            [version]$loaded.resolution_rule.registry_version -lt [version]'1.1.0') {
-            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'Generic unresolved-preservation semantics require Resolution Rule Registry version 1.1.0 or newer' 'resolution_rule_registry.yaml'))
+            [version]$loaded.resolution_rule.registry_version -lt [version]'1.2.0') {
+            $errors.Add((New-ZOOSRegistryError 'ZOOS-REG-024' 'Explicit Council mapping semantics require Resolution Rule Registry version 1.2.0 or newer' 'resolution_rule_registry.yaml'))
         }
     }
     [pscustomobject][ordered]@{

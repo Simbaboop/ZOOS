@@ -68,6 +68,12 @@ function Test-ZOOSRuntimeContractObject {
         'ParsedInvocation' {
             if((@($Document.explicit_fields.source_order)-join'|')-ne(@($Document.explicit_fields.source_order|Sort-Object)-join'|')){$errors.Add((New-ZOOSFixtureError 'SOURCE_ORDER_INVALID' 'Explicit fields are not in source order' '$.explicit_fields'))}
             if((@($Document.unresolved_tokens.source_order)-join'|')-ne(@($Document.unresolved_tokens.source_order|Sort-Object)-join'|')){$errors.Add((New-ZOOSFixtureError 'SOURCE_ORDER_INVALID' 'Unresolved tokens are not in source order' '$.unresolved_tokens'))}
+            if($Document.contract_version-eq'1.2.0'){
+                foreach($field in @($Document.explicit_fields)){
+                    if(-not$field.PSObject.Properties['source_location']){$errors.Add((New-ZOOSFixtureError 'ZOOS_PARSED_SOURCE_LOCATION_REQUIRED' 'ParsedInvocation 1.2.0 declaration requires source_location' '$.explicit_fields.source_location'))}
+                    elseif([string]::IsNullOrWhiteSpace("$($field.source_location)")){$errors.Add((New-ZOOSFixtureError 'ZOOS_PARSED_SOURCE_LOCATION_EMPTY' 'ParsedInvocation 1.2.0 declaration source_location must be non-empty' '$.explicit_fields.source_location'))}
+                }
+            }
         }
         'NormalizedManifest' {
             $fieldRegistry=Read-ZOOSRuntimeContractJson (Join-Path $RepositoryRoot 'runtime\registry\manifest_field_registry.yaml')
@@ -135,6 +141,8 @@ function Invoke-ZOOSFixtureMutation {
         'INVALID_EXPLICIT_FIELDS'{Remove-ZOOSRuntimeProperty $Document.explicit_fields[0] 'field_name'}
         'MALFORMED_DIAGNOSTIC'{$Document.parser_diagnostics=@([pscustomobject]@{diagnostic_id='D-1';severity='CRITICAL';code='BAD';message='bad'})}
         'INVALID_DUPLICATE_DECLARATION'{$Document|Add-Member duplicate_declarations @([pscustomobject]@{field_name='level';declarations=@([pscustomobject]@{value='L2';source_order=1})}) -Force}
+        'REMOVE_EXPLICIT_SOURCE_LOCATION'{Remove-ZOOSRuntimeProperty $Document.explicit_fields[0] 'source_location'}
+        'EMPTY_EXPLICIT_SOURCE_LOCATION'{$Document.explicit_fields[0].source_location=''}
         'REMOVE_MANIFEST_VERSION'{Remove-ZOOSRuntimeProperty $Document 'manifest_version'}
         'UNKNOWN_CANONICAL_FIELD'{$Document.fields[0].field_name='invented_field'}
         'INVALID_FIELD_PROVENANCE'{$Document.fields[0].value_state='PLAUSIBLE'}
@@ -172,6 +180,15 @@ foreach($validFile in $validFiles){
     $schema=Read-ZOOSRuntimeContractJson (Join-Path $root "runtime\schemas\$schemaName")
     $errors=@(Test-ZOOSRuntimeContractObject $document $schema)
     if($errors.Count){throw "Fixture=$($validFile.Name) Contract=$($document.contract_name) Expected=VALID Actual=INVALID ValidationError=$($errors|ConvertTo-Json -Compress)"}
+    if($document.contract_name-eq'ParsedInvocation'){
+        foreach($compatibleVersion in @('1.0.0','1.1.0')){
+            $compatible=Copy-ZOOSRuntimeFixture $document
+            $compatible.contract_version=$compatibleVersion
+            Remove-ZOOSRuntimeProperty $compatible.explicit_fields[0] 'source_location'
+            $compatibilityErrors=@(Test-ZOOSRuntimeContractObject $compatible $schema)
+            if($compatibilityErrors.Count){throw "Contract=ParsedInvocation Version=$compatibleVersion Expected=VALID Actual=INVALID ValidationError=$($compatibilityErrors|ConvertTo-Json -Compress)"}
+        }
+    }
     $executed++
 }
 foreach($setFile in $invalidSets){

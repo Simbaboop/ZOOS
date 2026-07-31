@@ -1,1 +1,1 @@
-{"fixture":"valid_registries","mutation":"NONE","expected_status":"VALID","expected_registry_versions":{"manifest_field":"1.1.0","resolution_rule":"1.1.0","precedence":"1.0.0"}}
+{"fixture":"valid_registries","mutation":"NONE","expected_status":"VALID","expected_registry_versions":{"manifest_field":"1.2.0","resolution_rule":"1.2.0","precedence":"1.0.0"}}

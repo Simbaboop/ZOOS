@@ -56,10 +56,10 @@ function Parse-ZOOSInvocation {
             Add-ParseDiagnostic 'ERROR' 'ZOOS_PARSE_INVALID_INPUT' 'RawInvocation failed contract validation.' $true $null $error.path ([pscustomobject]@{validation_code=$error.code})
         }
         return [pscustomobject][ordered]@{
-            contract_name='ParsedInvocation';contract_version='1.1.0'
+            contract_name='ParsedInvocation';contract_version='1.2.0'
             invocation_id=$(if($RawInvocation.PSObject.Properties['invocation_id']){"$($RawInvocation.invocation_id)"}else{'INVALID-INVOCATION'})
             raw_invocation_reference=$(if($RawInvocation.PSObject.Properties['invocation_id']){"$($RawInvocation.invocation_id)"}else{'INVALID-INVOCATION'})
-            parser_version='1.0.0';parsed_at=[DateTime]::UtcNow.ToString('o')
+            parser_version='1.1.0';parsed_at=[DateTime]::UtcNow.ToString('o')
             explicit_fields=@();unresolved_tokens=@();parser_diagnostics=@($diagnostics)
             parse_metadata=[pscustomobject][ordered]@{normalized_request='';candidate_signals=@()}
         }
@@ -112,7 +112,7 @@ function Parse-ZOOSInvocation {
             $unknown.Add($field)
             Add-ParseDiagnostic 'WARNING' 'ZOOS_PARSE_UNKNOWN_FIELD' "Unknown explicit field '$field' was retained." $false $field $declaration.location ([pscustomobject]@{value=$declaration.value})
         }
-        $explicit.Add([pscustomobject][ordered]@{field_name=$field;value=$declaration.value;source_order=$declaration.source_order})
+        $explicit.Add([pscustomobject][ordered]@{field_name=$field;value=$declaration.value;source_order=$declaration.source_order;source_location="$($declaration.location)"})
         $locations.Add([pscustomobject][ordered]@{field_name=$field;location=$declaration.location})
         if($field-in$known){$directives.Add($field)}
         if($field-eq'level'-and"$($declaration.value)"-notin$allowedLevels){
@@ -153,10 +153,10 @@ function Parse-ZOOSInvocation {
     }
     [pscustomobject][ordered]@{
         contract_name='ParsedInvocation'
-        contract_version='1.1.0'
+        contract_version='1.2.0'
         invocation_id="$($RawInvocation.invocation_id)"
         raw_invocation_reference="$($RawInvocation.invocation_id)"
-        parser_version='1.0.0'
+        parser_version='1.1.0'
         parsed_at=[DateTime]::UtcNow.ToString('o')
         explicit_fields=@($explicit|Sort-Object source_order)
         unresolved_tokens=@($unresolved|Sort-Object source_order)

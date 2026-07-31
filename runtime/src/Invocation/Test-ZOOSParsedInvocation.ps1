@@ -10,12 +10,16 @@ function Test-ZOOSParsedInvocation {
         if($name-notin$names){Add-ParsedFinding 'ZOOS_PARSED_REQUIRED_FIELD_MISSING' "`$.$name" "Required field '$name' is absent."}
     }
     if('contract_name'-in$names-and$ParsedInvocation.contract_name-ne'ParsedInvocation'){Add-ParsedFinding 'ZOOS_PARSED_CONTRACT_NAME_INVALID' '$.contract_name' 'Contract name must be ParsedInvocation.'}
-    if('contract_version'-in$names-and$ParsedInvocation.contract_version-notmatch'^1\.\d+\.\d+$'){Add-ParsedFinding 'ZOOS_PARSED_CONTRACT_VERSION_UNSUPPORTED' '$.contract_version' 'Only ParsedInvocation major version 1 is supported.'}
+    if('contract_version'-in$names-and$ParsedInvocation.contract_version-notin@('1.0.0','1.1.0','1.2.0')){Add-ParsedFinding 'ZOOS_PARSED_CONTRACT_VERSION_UNSUPPORTED' '$.contract_version' 'Supported ParsedInvocation versions are 1.0.0, 1.1.0, and 1.2.0.'}
     if('parser_version'-in$names-and$ParsedInvocation.parser_version-notmatch'^\d+\.\d+\.\d+$'){Add-ParsedFinding 'ZOOS_PARSED_PARSER_VERSION_INVALID' '$.parser_version' 'Parser version must be semantic.'}
     if('parsed_at'-in$names-and"$($ParsedInvocation.parsed_at)"-notmatch'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$'){Add-ParsedFinding 'ZOOS_PARSED_AT_INVALID' '$.parsed_at' 'Parse time must be ISO 8601 UTC.'}
     $previous=0
     foreach($field in @($ParsedInvocation.explicit_fields)){
         if(-not$field.PSObject.Properties['field_name']-or-not$field.PSObject.Properties['value']-or-not$field.PSObject.Properties['source_order']){Add-ParsedFinding 'ZOOS_PARSED_EXPLICIT_FIELD_INVALID' '$.explicit_fields' 'Explicit field structure is incomplete.';continue}
+        if($ParsedInvocation.contract_version-eq'1.2.0'){
+            if(-not$field.PSObject.Properties['source_location']){Add-ParsedFinding 'ZOOS_PARSED_SOURCE_LOCATION_REQUIRED' '$.explicit_fields.source_location' 'ParsedInvocation 1.2.0 requires declaration-level source_location.'}
+            elseif([string]::IsNullOrWhiteSpace("$($field.source_location)")){Add-ParsedFinding 'ZOOS_PARSED_SOURCE_LOCATION_EMPTY' '$.explicit_fields.source_location' 'Declaration-level source_location must be non-empty.'}
+        }
         if($field.source_order-le$previous){Add-ParsedFinding 'ZOOS_PARSED_SOURCE_ORDER_INVALID' '$.explicit_fields' 'Explicit fields must retain increasing source order.'}
         $previous=$field.source_order
         if($field.PSObject.Properties['accepted']-and$field.accepted){Add-ParsedFinding 'ZOOS_PARSED_POLICY_LEAKAGE' '$.explicit_fields' 'Explicit parser values cannot be marked accepted.'}
