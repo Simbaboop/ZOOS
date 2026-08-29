@@ -1,4 +1,5 @@
-required: [prediction_id, run_id, claim, prediction, prediction_date, resolution_event, resolution_criterion, resolution_due_at, elicited_probability_bucket, probability_visibility, evidence_snapshot_ref, followup_eligibility, confidence_stage, status]
+required: [prediction_id, run_id, claim, prediction, prediction_date, resolution_event, confidence_stage, status]
+optional_calibration_probe_fields: [resolution_criterion, resolution_due_at, elicited_probability_bucket, probability_visibility, evidence_snapshot_ref, followup_eligibility]
 confidence_stages: [UNCALIBRATED, EARLY_EVIDENCE, TEST_READY, OUTCOME_OBSERVED, CALIBRATION_ELIGIBLE, CALIBRATED]
 elicited_probability_buckets: [LT_10, P10_35, P35_65, P65_90, GT_90]
 probability_visibility_values: [PRIVATE_EXPERIMENTAL]
@@ -6,3 +7,6 @@ followup_eligibility_values: [REQUIRED, ELIGIBLE, NOT_PRACTICAL, NOT_APPLICABLE]
 rule: Numerical confidence may not be labeled CALIBRATED without sufficient linked records and a declared method.
 elicitation_rule: Elicited probability is prospective experimental calibration data only; it must not drive routing, ranking, external reporting, or claims of calibrated confidence.
 resolution_rule: Resolution criterion, resolution due time, and decision-time evidence snapshot reference must be recorded prospectively before the outcome is observed.
+probe_missingness_rule: CalibrationProbe fields are optional and nullable as a group; absent or null observations must remain absent or null and must never be defaulted, inferred, or fabricated.
+probe_completeness_rule: If any CalibrationProbe field contains an observed value, every CalibrationProbe field must contain an observed value; otherwise the probe is incomplete and invalid.
+probe_contamination_rule: CalibrationProbe fields are empirical observations and governance metadata only; none is calibrated confidence, a calibration score, or production decision input.

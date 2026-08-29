@@ -1,0 +1,12 @@
+{
+  "prediction_id": "FIXTURE-PARTIAL-PROBE-P-001",
+  "run_id": "FIXTURE-PARTIAL-PROBE-R-001",
+  "claim": "A measurable event will occur",
+  "prediction": "Event observed within the declared window",
+  "prediction_date": "2026-07-23",
+  "resolution_event": "Declared observation",
+  "elicited_probability_bucket": "P35_65",
+  "probability_visibility": "PRIVATE_EXPERIMENTAL",
+  "confidence_stage": "UNCALIBRATED",
+  "status": "FIXTURE"
+}

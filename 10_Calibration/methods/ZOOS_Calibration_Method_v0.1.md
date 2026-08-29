@@ -35,7 +35,10 @@ For eligible forward claims, the decision-time prediction record may additionall
 capture prospective probability elicitation and resolution controls before the
 eventual outcome is observed.
 
-Required experimental fields are:
+The probe is optional. A prediction record with no probe observation remains valid,
+and missing or null probe values must remain missing or null. The runtime must not
+invent values to complete a probe. When a probe observation is captured, the complete
+experimental field set is:
 
 - resolution_criterion - the prospectively declared rule for resolving the prediction.
 - resolution_due_at - the prospectively declared resolution deadline.
@@ -56,6 +59,10 @@ Permitted probability buckets are:
 These buckets are experimental elicitation observations only. They have no universal
 numeric midpoint, must not be converted into calibrated confidence, and must not drive
 ZOOS routing, ranking, Phase 4 resolution behavior, external reporting, or CTIS authority.
+
+The probe captures only prospectively observable decision-time inputs and the minimum
+governance metadata needed to interpret them. It contains no calibration formula,
+confidence percentage, score, routing signal, inferred probability, or outcome state.
 
 The probability bucket, resolution criterion, resolution deadline, and evidence
 snapshot reference must be recorded prospectively. Later evidence or outcomes must not

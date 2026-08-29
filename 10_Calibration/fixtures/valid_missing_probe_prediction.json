@@ -1,0 +1,16 @@
+{
+  "prediction_id": "FIXTURE-MISSING-PROBE-P-001",
+  "run_id": "FIXTURE-MISSING-PROBE-R-001",
+  "claim": "A measurable event will occur",
+  "prediction": "Event observed within the declared window",
+  "prediction_date": "2026-07-23",
+  "resolution_event": "Declared observation",
+  "resolution_criterion": null,
+  "resolution_due_at": null,
+  "elicited_probability_bucket": null,
+  "probability_visibility": null,
+  "evidence_snapshot_ref": null,
+  "followup_eligibility": null,
+  "confidence_stage": "UNCALIBRATED",
+  "status": "FIXTURE"
+}
