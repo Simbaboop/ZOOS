@@ -1,3 +1,8 @@
-required: [prediction_id, run_id, claim, prediction, prediction_date, resolution_event, confidence_stage, status]
+required: [prediction_id, run_id, claim, prediction, prediction_date, resolution_event, resolution_criterion, resolution_due_at, elicited_probability_bucket, probability_visibility, evidence_snapshot_ref, followup_eligibility, confidence_stage, status]
 confidence_stages: [UNCALIBRATED, EARLY_EVIDENCE, TEST_READY, OUTCOME_OBSERVED, CALIBRATION_ELIGIBLE, CALIBRATED]
+elicited_probability_buckets: [LT_10, P10_35, P35_65, P65_90, GT_90]
+probability_visibility_values: [PRIVATE_EXPERIMENTAL]
+followup_eligibility_values: [REQUIRED, ELIGIBLE, NOT_PRACTICAL, NOT_APPLICABLE]
 rule: Numerical confidence may not be labeled CALIBRATED without sufficient linked records and a declared method.
+elicitation_rule: Elicited probability is prospective experimental calibration data only; it must not drive routing, ranking, external reporting, or claims of calibrated confidence.
+resolution_rule: Resolution criterion, resolution due time, and decision-time evidence snapshot reference must be recorded prospectively before the outcome is observed.

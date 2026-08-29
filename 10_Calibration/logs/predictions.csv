@@ -1,1 +1,1 @@
-prediction_id,run_id,claim,prediction,prediction_date,resolution_event,confidence_stage,status
+prediction_id,run_id,claim,prediction,prediction_date,resolution_event,resolution_criterion,resolution_due_at,elicited_probability_bucket,probability_visibility,evidence_snapshot_ref,followup_eligibility,confidence_stage,status

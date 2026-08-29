@@ -26,3 +26,44 @@ Stages have no universal percentage mapping. `CALIBRATED` requires a declared
 method-version-specific minimum, linked resolved predictions, evidence-quality
 records, and reviewed probability, decision, ranking, and process calibration.
 Thresholds are `TBD` until separately validated.
+
+## EA-P0.1A Experimental CalibrationProbe
+
+Status: Experimental empirical-accountability instrumentation; not canon.
+
+For eligible forward claims, the decision-time prediction record may additionally
+capture prospective probability elicitation and resolution controls before the
+eventual outcome is observed.
+
+Required experimental fields are:
+
+- resolution_criterion - the prospectively declared rule for resolving the prediction.
+- resolution_due_at - the prospectively declared resolution deadline.
+- elicited_probability_bucket - the private decision-time probability bucket.
+- probability_visibility - fixed to PRIVATE_EXPERIMENTAL for this phase.
+- evidence_snapshot_ref - reference to the evidence state frozen at decision time.
+- followup_eligibility - whether later outcome follow-up is required, eligible,
+  impractical, or not applicable.
+
+Permitted probability buckets are:
+
+- LT_10
+- P10_35
+- P35_65
+- P65_90
+- GT_90
+
+These buckets are experimental elicitation observations only. They have no universal
+numeric midpoint, must not be converted into calibrated confidence, and must not drive
+ZOOS routing, ranking, Phase 4 resolution behavior, external reporting, or CTIS authority.
+
+The probability bucket, resolution criterion, resolution deadline, and evidence
+snapshot reference must be recorded prospectively. Later evidence or outcomes must not
+rewrite the decision-time record.
+
+Actual outcomes remain recorded through the existing outcome record and linkage
+mechanism. This instrumentation therefore adds prospective accountability without
+duplicating outcome state or altering the existing calibration-stage model.
+
+Promotion of any CalibrationProbe field or rule into canon requires separate empirical
+evidence, review, and explicit canonical approval.

@@ -5,6 +5,12 @@
   "prediction": "Event observed within the declared window",
   "prediction_date": "2026-07-23",
   "resolution_event": "Declared observation",
+  "resolution_criterion": "Resolve YES if the declared event is independently observed by the resolution due time; otherwise resolve NO.",
+  "resolution_due_at": "2026-08-31T23:59:59Z",
+  "elicited_probability_bucket": "P35_65",
+  "probability_visibility": "PRIVATE_EXPERIMENTAL",
+  "evidence_snapshot_ref": "FIXTURE-EVIDENCE-SNAPSHOT-001",
+  "followup_eligibility": "REQUIRED",
   "confidence_stage": "UNCALIBRATED",
   "status": "FIXTURE"
 }
