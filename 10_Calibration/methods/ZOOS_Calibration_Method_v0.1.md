@@ -138,3 +138,17 @@ physical CSV row position. Duplicate identities, broken or cross-prediction pred
 invalid chronology, malformed evidence identity, invalid corrections, unknown links, and
 unauthorized calibration claims produce an INVALID reconstruction. The reader does not
 discard, repair, normalize, or choose among corrupt or ambiguous records.
+
+## EA-P0.1G-R1 Append-history tamper feasibility reproduction
+
+Append-history integrity is bounded by three distinct controls. Structural and historical
+reconstruction checks detect broken identities, relationships, chronology, corrections,
+and current evidence-content mismatches. Repository state detects uncommitted changes.
+Internally coherent rewrites, deletions, insertions, or committed evidence-and-hash changes
+cannot be identified as unauthorized from the calibration records alone; they require
+comparison with a retained accepted commit or tag.
+
+This boundary does not justify a new integrity architecture. The accepted repository
+checkpoint remains the trusted external comparison mechanism for this feasibility phase.
+The result does not claim that a clean working tree proves authenticity, and it does not
+authorize hash chains, signing, ledgers, event sourcing, or another persistence layer.
