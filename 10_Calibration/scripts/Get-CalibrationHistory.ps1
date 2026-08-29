@@ -105,9 +105,10 @@ $evidenceView=@($evidence|Where-Object {$relatedEvidenceIds.ContainsKey($_.evide
 }|Sort-Object evidence_id,quality_id)
 
 $targetTables=@{predictions=$predictions;outcomes=$outcomes;evidence_quality=$evidence;calibration_assessments=$assessments;run_calibration_links=$links}
+$targetIdFields=@{predictions='prediction_id';outcomes='outcome_id';evidence_quality='quality_id';calibration_assessments='assessment_id';run_calibration_links='link_id'}
 $correctionView=@()
 foreach($row in $corrections|Sort-Object correction_id){
-    $table=$targetTables[$row.target_log];$target=if($table){@($table|Where-Object {$_.$(@($_.PSObject.Properties.Name)[0]) -eq $row.target_record_id})}else{@()}
+    $table=$targetTables[$row.target_log];$idField=$targetIdFields[$row.target_log];$target=@(if($table -and $idField){$table|Where-Object {$_.PSObject.Properties[$idField].Value -eq $row.target_record_id}})
     $valid=$true
     if($target.Count -ne 1){Add-IntegrityError 'INVALID_CORRECTION_TARGET' $row.correction_id 'Correction target missing or ambiguous';$valid=$false}
     elseif([string]$target[0].($row.field_name) -cne [string]$row.original_value){Add-IntegrityError 'CORRECTION_ORIGINAL_MISMATCH' $row.correction_id 'Correction original value mismatch';$valid=$false}
