@@ -90,3 +90,21 @@ text, evidence-strength language, and confidence language must never populate it
 The append path rejects duplicate prediction identifiers rather than treating a later
 row as a correction or replacement. Administrative corrections require a future,
 explicitly audited mechanism; direct retrospective rewriting remains prohibited.
+
+## EA-P0.1D Temporal evidence and outcome boundary
+
+An outcome record distinguishes an underlying event time when known, observation time,
+record/write time, the observation itself, and any later adjudication. An event may
+predate its prediction when it was not observed until afterward; the observation may
+not predate the parent prediction. Adjudication requires a supporting observation and
+must occur no earlier than observation and no later than record/write time.
+
+Contradictory observations append as new outcome records with unique identities. They
+must not replace the prediction or earlier observations. Evidence identifiers used by
+outcomes must already exist in the governed evidence-quality log, but that linkage does
+not prove the evidence content existed at the claimed time or remained immutable.
+
+Prediction evidence snapshot references remain reference strings. Their existence,
+content identity, and immutability are not mechanically guaranteed in this checkpoint.
+Likewise, no audited administrative-correction mechanism exists; correction-shaped
+fields and duplicate identities remain rejected rather than silently rewriting history.

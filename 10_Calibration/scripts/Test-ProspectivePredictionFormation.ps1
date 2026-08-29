@@ -71,10 +71,17 @@ try{
 
     $predictionHashBefore=(Get-FileHash (Join-Path $temp 'predictions.csv')).Hash
     if(@(Import-Csv (Join-Path $temp 'outcomes.csv')).Count -ne 0){throw 'Unresolved predictions acquired outcome state'}
+    $evidence=[ordered]@{
+        quality_id='FIXTURE-Q-001';evidence_id='E-LATER-001';assessed_at='2026-09-01T00:00:30Z'
+        provenance='FIXTURE';freshness='CURRENT';independence='INDEPENDENT';directness='DIRECT'
+        methodological_quality='NOT_ASSESSED';limitations='Synthetic persistence fixture'
+    }
+    $evidencePath=Write-Fixture 'evidence.json' $evidence
+    & $writer -Log evidence_quality -JsonPath $evidencePath -LogDirectory $temp|Out-Null
     $outcome=[ordered]@{
-        outcome_id='FIXTURE-O-001';prediction_id=$legacy.prediction_id;observed_at='2026-09-01T00:00:00Z'
-        outcome='NO - contradictory later evidence observed';resolved_status='RESOLVED';evidence_ids='E-LATER-001'
-        primary_failure_class='Measurement failure'
+        outcome_id='FIXTURE-O-001';prediction_id=$legacy.prediction_id;event_occurred_at='2026-08-31T23:00:00Z'
+        observed_at='2026-09-01T00:00:00Z';recorded_at='2026-09-01T00:01:00Z'
+        observation='Contradictory later evidence observed';resolved_status='OBSERVED_UNADJUDICATED';evidence_ids='E-LATER-001'
     }
     $outcomePath=Write-Fixture 'outcome.json' $outcome
     & $writer -Log outcomes -JsonPath $outcomePath -LogDirectory $temp|Out-Null

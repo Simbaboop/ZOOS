@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $expected = @{
     'predictions.csv'='prediction_id,run_id,claim,prediction,prediction_date,resolution_event,resolution_criterion,resolution_due_at,elicited_probability_bucket,probability_visibility,evidence_snapshot_ref,followup_eligibility,confidence_stage,status'
-    'outcomes.csv'='outcome_id,prediction_id,observed_at,outcome,resolved_status,evidence_ids,primary_failure_class'
+    'outcomes.csv'='outcome_id,prediction_id,event_occurred_at,observed_at,recorded_at,observation,resolved_status,evidence_ids,outcome,adjudicated_at,primary_failure_class'
     'evidence_quality.csv'='quality_id,evidence_id,assessed_at,provenance,freshness,independence,directness,methodological_quality,limitations'
     'calibration_assessments.csv'='assessment_id,prediction_id,method_version,assessed_at,probability_calibration,decision_calibration,ranking_calibration,process_calibration,stage'
     'run_calibration_links.csv'='link_id,run_id,prediction_id,created_at,status'
@@ -109,6 +109,17 @@ foreach($forbidden in @('calibrated_confidence','confidence_percentage','probabi
     if($schema -match "(?m)^\s*$forbidden\s*:"){
         throw "Schema contains prohibited calibrated-confidence field: $forbidden"
     }
+}
+
+$outcomeSchema=Get-Content (Join-Path $root 'schemas\outcome_record.schema.yaml') -Raw
+$expectedOutcomeRequired='outcome_id,prediction_id,observed_at,recorded_at,observation,resolved_status,evidence_ids'
+$requiredMatch=[regex]::Match($outcomeSchema,'(?m)^required:\s*\[([^\]]*)\]\s*$')
+if(-not $requiredMatch.Success -or ($requiredMatch.Groups[1].Value -replace '\s','') -ne $expectedOutcomeRequired){
+    throw 'Outcome schema required fields do not preserve the observation/adjudication boundary'
+}
+$statusMatch=[regex]::Match($outcomeSchema,'(?m)^resolved_status_values:\s*\[([^\]]*)\]\s*$')
+if(-not $statusMatch.Success -or ($statusMatch.Groups[1].Value -replace '\s','') -ne 'OBSERVED_UNADJUDICATED,ADJUDICATED'){
+    throw 'Outcome schema resolved statuses are not deterministic'
 }
 
 'PASS: calibration schemas and header-only logs'
