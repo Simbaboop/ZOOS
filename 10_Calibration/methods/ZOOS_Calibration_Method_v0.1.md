@@ -125,3 +125,16 @@ Administrative corrections append a separate overlay record and never mutate the
 Only narrowly allowed non-epistemic fields qualify. Identity, evidence reference,
 prediction-time state, observation, outcome, adjudication, and chronology changes are
 substantive revisions and cannot masquerade as clerical corrections.
+
+## EA-P0.1F Read-time historical reconstruction boundary
+
+A read-only reconstruction preserves original records, subsequent history, explicit
+revision relationships, structural current state, ambiguity, and administrative overlays.
+ACTIVE, SUPERSEDED, WITHDRAWN, and AMBIGUOUS are structural descriptions only; they do
+not mean true, preferred, correct, higher quality, accepted, ranked, or actionable.
+
+Reconstruction is ordered by governed identity, timestamp, and relationship fields—not
+physical CSV row position. Duplicate identities, broken or cross-prediction predecessors,
+invalid chronology, malformed evidence identity, invalid corrections, unknown links, and
+unauthorized calibration claims produce an INVALID reconstruction. The reader does not
+discard, repair, normalize, or choose among corrupt or ambiguous records.
