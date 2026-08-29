@@ -74,3 +74,19 @@ duplicating outcome state or altering the existing calibration-stage model.
 
 Promotion of any CalibrationProbe field or rule into canon requires separate empirical
 evidence, review, and explicit canonical approval.
+
+## EA-P0.1C Prospective record lifecycle
+
+A prediction record is an append-only statement of the information available when the
+prediction is made. Its prediction text, evidence snapshot reference, and any observed
+CalibrationProbe values are prediction-time facts. Outcome fields, later evidence,
+adjudication results, falsification results, and calibration assessments are prohibited
+from the prediction record and belong in their separately linked records.
+
+Omitted and null probe fields persist as empty CSV cells, which mean unobserved. An
+empty cell is not an observation, category, default, inference, or claim. Prediction
+text, evidence-strength language, and confidence language must never populate it.
+
+The append path rejects duplicate prediction identifiers rather than treating a later
+row as a correction or replacement. Administrative corrections require a future,
+explicitly audited mechanism; direct retrospective rewriting remains prohibited.
