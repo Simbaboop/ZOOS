@@ -1,0 +1,3 @@
+required: [correction_id, target_log, target_record_id, field_name, original_value, corrected_value, corrected_at, reason, actor_ref, correction_kind, status]
+correction_kind_values: [ADMINISTRATIVE]
+rule: A correction records an administrative overlay without mutating the original row; identity, prediction-time evidence, observations, outcomes, adjudications, and chronology require substantive revision rather than clerical correction.

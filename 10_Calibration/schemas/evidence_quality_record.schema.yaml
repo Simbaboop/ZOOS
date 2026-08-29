@@ -1,1 +1,3 @@
 required: [quality_id, evidence_id, assessed_at, provenance, freshness, independence, directness, methodological_quality, limitations]
+optional_content_identity_fields: [source_ref, content_sha256]
+content_identity_rule: source_ref and content_sha256 must be recorded together; SHA-256 detects changed contents but does not prove source authenticity or event time.

@@ -1,1 +1,1 @@
-quality_id,evidence_id,assessed_at,provenance,freshness,independence,directness,methodological_quality,limitations
+quality_id,evidence_id,source_ref,content_sha256,assessed_at,provenance,freshness,independence,directness,methodological_quality,limitations

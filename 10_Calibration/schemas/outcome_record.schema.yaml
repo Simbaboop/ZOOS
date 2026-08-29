@@ -1,7 +1,9 @@
 required: [outcome_id, prediction_id, observed_at, recorded_at, observation, resolved_status, evidence_ids]
-optional: [event_occurred_at, outcome, adjudicated_at, primary_failure_class]
+optional: [event_occurred_at, outcome, adjudicated_at, primary_failure_class, adjudication_relation, related_outcome_id, revision_reason]
 resolved_status_values: [OBSERVED_UNADJUDICATED, ADJUDICATED]
+adjudication_relation_values: [INDEPENDENT, SUPERSEDES, WITHDRAWS]
 allowed_failure_classes: [Opportunity failure, Market-test design failure, Execution failure, Measurement failure, Timing failure]
 observation_rule: Outcome observation must exist before adjudication; OBSERVED_UNADJUDICATED records must not contain adjudicated outcome fields.
 adjudication_rule: ADJUDICATED records require outcome and adjudicated_at and must preserve their supporting observation.
+revision_rule: Every adjudication declares INDEPENDENT, SUPERSEDES, or WITHDRAWS; supersession and withdrawal require an existing related adjudication and a reason, and never erase it.
 chronology_rule: If event_occurred_at is known it must not follow observed_at; observation must not follow adjudication; recorded_at must not precede either observation or adjudication.

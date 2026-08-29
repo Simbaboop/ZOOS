@@ -1,1 +1,1 @@
-outcome_id,prediction_id,event_occurred_at,observed_at,recorded_at,observation,resolved_status,evidence_ids,outcome,adjudicated_at,primary_failure_class
+outcome_id,prediction_id,event_occurred_at,observed_at,recorded_at,observation,resolved_status,evidence_ids,outcome,adjudicated_at,primary_failure_class,adjudication_relation,related_outcome_id,revision_reason

@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('predictions','outcomes','evidence_quality','calibration_assessments','run_calibration_links')]
+    [ValidateSet('predictions','outcomes','evidence_quality','calibration_assessments','run_calibration_links','record_corrections')]
     [string]$Log,
     [Parameter(Mandatory)]
     [string]$JsonPath,
@@ -16,9 +16,10 @@ $headers=(Get-Content -LiteralPath $csvPath -First 1).Split(',')
 $requiredByLog=@{
     predictions=@('prediction_id','run_id','claim','prediction','prediction_date','resolution_event','confidence_stage','status')
     outcomes=@('outcome_id','prediction_id','observed_at','recorded_at','observation','resolved_status','evidence_ids')
-    evidence_quality=$headers
+    evidence_quality=@('quality_id','evidence_id','assessed_at','provenance','freshness','independence','directness','methodological_quality','limitations')
     calibration_assessments=$headers
     run_calibration_links=$headers
+    record_corrections=$headers
 }
 $required=@($requiredByLog[$Log])
 
@@ -67,12 +68,25 @@ $identityField=$headers[0]
 if($existing|Where-Object {$_.$identityField -eq [string]$record.$identityField}){
     throw "Duplicate $identityField append refused: $($record.$identityField)"
 }
-if($Log -eq 'evidence_quality' -and $existing|Where-Object {$_.evidence_id -eq [string]$record.evidence_id}){
+if($Log -eq 'evidence_quality' -and @($existing|Where-Object {$_.evidence_id -eq [string]$record.evidence_id}).Count){
     throw "Duplicate evidence_id append refused: $($record.evidence_id)"
 }
-if($Log -eq 'run_calibration_links' -and $existing|Where-Object {
+
+if($Log -eq 'evidence_quality'){
+    $hasSource=$record.PSObject.Properties['source_ref'] -and -not [string]::IsNullOrWhiteSpace([string]$record.source_ref)
+    $hasDigest=$record.PSObject.Properties['content_sha256'] -and -not [string]::IsNullOrWhiteSpace([string]$record.content_sha256)
+    if($hasSource -ne $hasDigest){throw 'Evidence source_ref and content_sha256 must be recorded together'}
+    if($hasDigest -and [string]$record.content_sha256 -notmatch '^[A-Fa-f0-9]{64}$'){throw 'Invalid evidence content_sha256'}
+    if($hasSource -and (Test-Path -LiteralPath ([string]$record.source_ref) -PathType Leaf)){
+        $actual=(Get-FileHash -LiteralPath ([string]$record.source_ref) -Algorithm SHA256).Hash
+        if($actual -cne ([string]$record.content_sha256).ToUpperInvariant()){
+            throw "Evidence content identity mismatch: expected $($record.content_sha256), actual $actual"
+        }
+    }
+}
+if($Log -eq 'run_calibration_links' -and @($existing|Where-Object {
     $_.run_id -eq [string]$record.run_id -and $_.prediction_id -eq [string]$record.prediction_id
-}){
+}).Count){
     throw "Duplicate run-to-prediction link append refused: $($record.run_id)/$($record.prediction_id)"
 }
 
@@ -106,19 +120,40 @@ if($Log -eq 'outcomes'){
     if($observedTime -gt $recordedTime){throw 'observed_at must not follow recorded_at'}
 
     if($record.resolved_status -eq 'OBSERVED_UNADJUDICATED'){
-        foreach($field in @('outcome','adjudicated_at','primary_failure_class')){
+        foreach($field in @('outcome','adjudicated_at','primary_failure_class','adjudication_relation','related_outcome_id','revision_reason')){
             if($record.PSObject.Properties[$field] -and $null -ne $record.$field -and
                -not [string]::IsNullOrWhiteSpace([string]$record.$field)){
                 throw "OBSERVED_UNADJUDICATED record must not contain $field"
             }
         }
     }elseif($record.resolved_status -eq 'ADJUDICATED'){
-        foreach($field in @('outcome','adjudicated_at')){
+        foreach($field in @('adjudicated_at','adjudication_relation')){
             if(-not $record.PSObject.Properties[$field] -or $null -eq $record.$field -or
                [string]::IsNullOrWhiteSpace([string]$record.$field)){throw "ADJUDICATED record missing $field"}
         }
         if($adjudicatedTime -lt $observedTime){throw 'adjudicated_at must not precede observed_at'}
         if($adjudicatedTime -gt $recordedTime){throw 'adjudicated_at must not follow recorded_at'}
+
+        $relation=[string]$record.adjudication_relation
+        if($relation -notin @('INDEPENDENT','SUPERSEDES','WITHDRAWS')){throw "Invalid adjudication_relation: $relation"}
+        $hasRelated=$record.PSObject.Properties['related_outcome_id'] -and -not [string]::IsNullOrWhiteSpace([string]$record.related_outcome_id)
+        $hasReason=$record.PSObject.Properties['revision_reason'] -and -not [string]::IsNullOrWhiteSpace([string]$record.revision_reason)
+        $hasOutcome=$record.PSObject.Properties['outcome'] -and -not [string]::IsNullOrWhiteSpace([string]$record.outcome)
+        if($relation -eq 'INDEPENDENT'){
+            if($hasRelated -or $hasReason){throw 'INDEPENDENT adjudication must not claim supersession or withdrawal'}
+            if(-not $hasOutcome){throw 'INDEPENDENT adjudication missing outcome'}
+            if($existing|Where-Object {$_.prediction_id -eq $record.prediction_id -and $_.resolved_status -eq 'ADJUDICATED' -and $_.adjudication_relation -eq 'INDEPENDENT' -and $_.outcome -eq $record.outcome}){
+                throw 'Duplicate independent adjudication conclusion refused'
+            }
+        }else{
+            if(-not $hasRelated -or -not $hasReason){throw "$relation adjudication requires related_outcome_id and revision_reason"}
+            $related=@($existing|Where-Object {$_.outcome_id -eq $record.related_outcome_id})[0]
+            if(-not $related -or $related.prediction_id -ne $record.prediction_id -or $related.resolved_status -ne 'ADJUDICATED'){
+                throw "$relation adjudication requires an existing related adjudication"
+            }
+            if($relation -eq 'SUPERSEDES' -and -not $hasOutcome){throw 'SUPERSEDES adjudication missing outcome'}
+            if($relation -eq 'WITHDRAWS' -and $hasOutcome){throw 'WITHDRAWS adjudication must not contain an outcome conclusion'}
+        }
     }else{
         throw "Invalid resolved_status: $($record.resolved_status)"
     }
@@ -135,6 +170,23 @@ if($Log -eq 'outcomes'){
 
 if($Log -eq 'calibration_assessments' -and $record.stage -eq 'CALIBRATED'){
     throw 'CALIBRATED assessment append requires a separately authorized future calibration process'
+}
+
+if($Log -eq 'record_corrections'){
+    if($record.correction_kind -ne 'ADMINISTRATIVE'){throw 'Substantive changes require a revision record, not administrative correction'}
+    $correctionTime=[datetimeoffset]::MinValue
+    if(-not [datetimeoffset]::TryParse([string]$record.corrected_at,[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal,[ref]$correctionTime)){
+        throw 'Invalid administrative correction timestamp'
+    }
+    $allowedFields=@{predictions=@('status');outcomes=@();evidence_quality=@('limitations');calibration_assessments=@();run_calibration_links=@('status')}
+    if(-not $allowedFields.ContainsKey([string]$record.target_log) -or $record.field_name -notin @($allowedFields[[string]$record.target_log])){
+        throw 'Field is not eligible for administrative correction'
+    }
+    $targetPath=Join-Path $LogDirectory "$($record.target_log).csv"
+    $targetHeaders=(Get-Content -LiteralPath $targetPath -First 1).Split(',')
+    $target=@(Import-Csv -LiteralPath $targetPath|Where-Object {$_.$($targetHeaders[0]) -eq $record.target_record_id})[0]
+    if(-not $target){throw 'Administrative correction target record not found'}
+    if([string]$target.($record.field_name) -cne [string]$record.original_value){throw 'Administrative correction original_value does not match preserved record'}
 }
 
 # Empty CSV cells are the persistence representation of unobserved optional values.

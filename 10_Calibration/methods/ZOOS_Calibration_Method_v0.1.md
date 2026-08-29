@@ -108,3 +108,20 @@ Prediction evidence snapshot references remain reference strings. Their existenc
 content identity, and immutability are not mechanically guaranteed in this checkpoint.
 Likewise, no audited administrative-correction mechanism exists; correction-shaped
 fields and duplicate identities remain rejected rather than silently rewriting history.
+
+## EA-P0.1E Evidence identity and historical revision boundary
+
+Evidence identity may optionally bind a source reference to a captured SHA-256 content
+identity. This detects changed local contents when the governed validator can read the
+source; it does not prove authenticity, existence at an earlier time, or immutability of
+external sources. Evidence IDs remain unique and do not become truth claims.
+
+Adjudications explicitly declare INDEPENDENT, SUPERSEDES, or WITHDRAWS. Supersession and
+withdrawal require an existing related adjudication and a reason. Earlier rows remain
+preserved. Conflicting independent adjudications remain legitimate historical plurality,
+so current effective state may remain ambiguous rather than being inferred from recency.
+
+Administrative corrections append a separate overlay record and never mutate the target.
+Only narrowly allowed non-epistemic fields qualify. Identity, evidence reference,
+prediction-time state, observation, outcome, adjudication, and chronology changes are
+substantive revisions and cannot masquerade as clerical corrections.

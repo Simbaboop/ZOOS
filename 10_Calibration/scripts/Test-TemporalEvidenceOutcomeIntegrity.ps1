@@ -66,6 +66,7 @@ try{
     $adjudicated|Add-Member -NotePropertyName adjudicated_at -NotePropertyValue '2026-07-24T12:07:00Z'
     $adjudicated.recorded_at='2026-07-24T12:08:00Z'
     $adjudicated|Add-Member -NotePropertyName outcome -NotePropertyValue 'NO'
+    $adjudicated|Add-Member -NotePropertyName adjudication_relation -NotePropertyValue 'INDEPENDENT'
     & $writer -Log outcomes -JsonPath (Write-Case 'adjudicated.json' $adjudicated) -LogDirectory $temp|Out-Null
     Assert-True (@(Import-Csv (Join-Path $temp 'outcomes.csv')).Count -eq 3) 'Valid adjudication was not appended separately'
 
